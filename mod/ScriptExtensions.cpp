@@ -8,6 +8,7 @@
 #include "../core/Tutorial.h"
 #include "../world/entities/LaserBeam.h"
 #include "../inventory/effect/PlayerVisualEffectManager.h"
+#include "../world/MiniMapGenerator.h"
 
 bool ScriptExtensions::execute(const std::string functionName, Entity* entity, Interpreter* interpreter) {
     if (_functions.find(functionName) != _functions.end()) {
@@ -189,6 +190,8 @@ std::map<const std::string, const std::function<bool(Entity*, Interpreter*)>> Sc
             world->_bossIsActive = false;
             world->_enemiesSpawnedThisRound = 0;
             world->_isPlayerInShop = false;
+
+            MiniMapGenerator::reset();
             
             for (const auto& entity : world->getEntities()) {
                 if (entity->getSaveId() != ORBITER && entity->getSaveId() != PLAYER) {
