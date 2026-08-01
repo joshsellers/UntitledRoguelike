@@ -176,6 +176,7 @@ std::map<const std::string, const std::function<bool(Entity*, Interpreter*)>> Sc
             world->resetChunks(true);
             world->loadChunksAroundPlayer();
             world->setDisplayedWaveNumber(1);
+            world->_waveCounter = 0;
             PLAYER_SCORE = 1.f;
             world->setMaxActiveEnemies(INITIAL_MAX_ACTIVE_ENEMIES);
             world->_maxEnemiesReached = false;
