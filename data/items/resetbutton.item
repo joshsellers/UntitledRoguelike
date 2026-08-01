@@ -1,4 +1,4 @@
-#!SIG1715515548
+#!SIG173851127
 id = 182
 name = "Reset Button"
 description = "Start over... kind of."
@@ -8,3 +8,4 @@ conditionalUnlock = true
 isBuyable = true
 value = 999
 functionName = "useresetbutton"
+rarityTier = 3
