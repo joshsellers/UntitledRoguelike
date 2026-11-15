@@ -173,6 +173,8 @@ private:
     sf::Vector2f _collisionForce;
 
     float _gamepadAimAngle;
+
+    bool _isInLava;
 };
 
 #endif

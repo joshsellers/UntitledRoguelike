@@ -24,7 +24,10 @@ enum class TERRAIN_COLOR : sf::Uint32 {
     FLESH = 0xEEC39A,
     FUNGUS = 0x9B7B6C,
 
-    FOREST = 0x55A51A
+    FOREST = 0x55A51A,
+
+    VOLCANO = 0xB86344,
+    LAVA = 0xEEAC1C
 };
 
 #endif

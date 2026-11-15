@@ -885,12 +885,12 @@ void World::generateChunkScatters(Chunk& chunk) {
             int dY = y - chY;
 
             const TERRAIN_TYPE terrainType = chunk.terrainData[dX + dY * CHUNK_SIZE];
-            if (!spawnedShopThisChunk && terrainType != TERRAIN_TYPE::WATER && terrainType != TERRAIN_TYPE::EMPTY && terrainType != TERRAIN_TYPE::SAND 
+            if (!spawnedShopThisChunk && terrainType != TERRAIN_TYPE::WATER && terrainType != TERRAIN_TYPE::LAVA && terrainType != TERRAIN_TYPE::EMPTY && terrainType != TERRAIN_TYPE::SAND 
                 && terrainType != TERRAIN_TYPE::MOUNTAIN_HIGH) {
                 boost::random::uniform_int_distribution<> shopDist(0, shopSpawnRate);
                 if (shopDist(gen) == 0 && !isPropDestroyedAt(sf::Vector2f(x, y))) {
                     const TERRAIN_TYPE shopDoorTerrain = getTerrainDataAt(&chunk, sf::Vector2f(x + 192 / 2, y + 96));
-                    if (shopDoorTerrain != TERRAIN_TYPE::WATER && shopDoorTerrain != TERRAIN_TYPE::EMPTY) {
+                    if (shopDoorTerrain != TERRAIN_TYPE::WATER && shopDoorTerrain != TERRAIN_TYPE::LAVA && shopDoorTerrain != TERRAIN_TYPE::EMPTY) {
                         std::shared_ptr<ShopExterior> shop = std::shared_ptr<ShopExterior>(new ShopExterior(sf::Vector2f(x, y), _spriteSheet, shopDoorIsBlownOpenAt(sf::Vector2f(x, y))));
                         shop->setWorld(this);
                         _scatterBuffer.push_back(shop);
@@ -1142,12 +1142,20 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
             const sf::Vector2f fungusTemp = TerrainGenInitializer::getParameters()->fungusTemp;
             const sf::Vector2f fungusPrec = TerrainGenInitializer::getParameters()->fungusPrec;
 
+            const sf::Vector2f volcanoTemp = TerrainGenInitializer::getParameters()->volcanoTemp;
+            const sf::Vector2f volcanoPrec = TerrainGenInitializer::getParameters()->volcanoPrec;
+
+            const sf::Vector2f lavaTemp = TerrainGenInitializer::getParameters()->lavaTemp;
+            const sf::Vector2f lavaPrec = TerrainGenInitializer::getParameters()->lavaPrec;
+
             bool flesh = rareBiomeTemp > fleshTemp.x && rareBiomeTemp < fleshTemp.y && rareBiomePrec > fleshPrec.x && rareBiomePrec < fleshPrec.y;
-            bool fungus = rareBiomeTemp > fungusTemp.x && rareBiomeTemp < fungusTemp.y && rareBiomePrec > fungusPrec.x && rareBiomePrec < fungusPrec.y 
-                && LocalAchievementManager::isUnlocked(ACHIEVEMENT::DEFEAT_SHROOMBOSS);
+            bool fungus = rareBiomeTemp > fungusTemp.x && rareBiomeTemp < fungusTemp.y && rareBiomePrec > fungusPrec.x && rareBiomePrec < fungusPrec.y
+                && true;// LocalAchievementManager::isUnlocked(ACHIEVEMENT::DEFEAT_SHROOMBOSS); DONT FORGET TO UNCOMMENT THIS
+            bool volcano = rareBiomeTemp > volcanoTemp.x && rareBiomeTemp < volcanoTemp.y && rareBiomePrec > volcanoPrec.x && rareBiomePrec < volcanoPrec.y;
 
             if (_seed == 124959026) flesh = true;
             else if (_seed == 4134632056) fungus = true;
+            else if (_seed == 3536666591) volcano = true; // prettywarm
             if (flesh && _seed != 124959026) {
                 AchievementManager::unlock(FLESHY);
             } else if (fungus && _seed != 4134632056) {
@@ -1177,8 +1185,17 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
                 } else if (fungus) {
                     data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::FUNGUS;
                     rgb = (sf::Uint32)TERRAIN_COLOR::FUNGUS;
+                } else if (volcano) {
+                    data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::VOLCANO;
+                    rgb = (sf::Uint32)TERRAIN_COLOR::VOLCANO;
                 }
             }
+
+            if (volcano && val < oceanShallowRange) {
+                data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::LAVA;
+                rgb = (sf::Uint32)TERRAIN_COLOR::LAVA;
+            }
+
             terrainType = data[dX + dY * CHUNK_SIZE];
 
             sf::Uint32 r = (rgb >> 16) & 0xFF;
@@ -1194,7 +1211,7 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
                     && terrainType != TERRAIN_TYPE::MOUNTAIN_HIGH) b += randomInt(0, 10);
 
                 if ((terrainType == TERRAIN_TYPE::GRASS && rgb == (sf::Uint32)TERRAIN_COLOR::DIRT_LOW) 
-                    || terrainType == TERRAIN_TYPE::SAVANNA || terrainType == TERRAIN_TYPE::FLESH) {
+                    || terrainType == TERRAIN_TYPE::SAVANNA || terrainType == TERRAIN_TYPE::FLESH || terrainType == TERRAIN_TYPE::VOLCANO) {
                     int ar = (int)(0x55 * (val)) | r;
                     int ag = (int)(0x55 * (val)) | g;
                     int ab = (int)(0x55 * (val)) | b;

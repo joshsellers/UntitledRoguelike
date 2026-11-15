@@ -224,7 +224,8 @@ void Player::update() {
 void Player::draw(sf::RenderTexture& surface) {
     if (_isVisible) {
         TERRAIN_TYPE terrainType = getCurrentTerrain();
-        _isSwimming = terrainType == TERRAIN_TYPE::WATER;
+        _isSwimming = terrainType == TERRAIN_TYPE::WATER || terrainType == TERRAIN_TYPE::LAVA;
+        _isInLava = terrainType == TERRAIN_TYPE::LAVA;
 
         if (_isSwimming && AbilityManager::playerHasAbility(Ability::BLESSING.getId())) {
             _isSwimming = false;
@@ -243,7 +244,7 @@ void Player::draw(sf::RenderTexture& surface) {
 
             _wavesSprite.setTextureRect(sf::IntRect(xOffset, 160, 16, 16));
             _wavesSprite.setPosition(sf::Vector2f(getPosition().x, getPosition().y + PLAYER_HEIGHT / 2 + 8));
-            surface.draw(_wavesSprite);
+            surface.draw(_wavesSprite, _isInLava ? ShaderManager::getShader("lavaswim_frag") : sf::RenderStates::Default);
         } else if (isInBoat()) {
             _numSteps = 0;
             const long long boatAnimationTime = 500LL;
@@ -260,7 +261,7 @@ void Player::draw(sf::RenderTexture& surface) {
             isDodging() && isMoving() ? xOffset : 16 * _facingDir, (_isBlinking ? 592 : 0) +
             (isDodging() && isMoving() ? 128 : 0 + yOffset),
             16,
-            terrainType == TERRAIN_TYPE::WATER && !isInBoat() ? 16 : 32)
+            (terrainType == TERRAIN_TYPE::WATER || terrainType == TERRAIN_TYPE::LAVA) && !isInBoat() ? 16 : 32)
         );
 
         bool noToolAim = false;

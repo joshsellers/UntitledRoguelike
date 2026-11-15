@@ -46,6 +46,12 @@ struct TerrainGenParameters {
 
     sf::Vector2f fungusTemp;
     sf::Vector2f fungusPrec;
+
+    sf::Vector2f volcanoTemp;
+    sf::Vector2f volcanoPrec;
+
+    sf::Vector2f lavaTemp;
+    sf::Vector2f lavaPrec;
 };
 
 class TerrainGenInitializer {
@@ -179,6 +185,10 @@ public:
                     else if (parameterString == "fleshPrec") _terrainGenParameters.fleshPrec = vector;
                     else if (parameterString == "fungusTemp") _terrainGenParameters.fungusTemp = vector;
                     else if (parameterString == "fungusPrec") _terrainGenParameters.fungusPrec = vector;
+                    else if (parameterString == "volcanoTemp") _terrainGenParameters.volcanoTemp = vector;
+                    else if (parameterString == "volcanoPrec") _terrainGenParameters.volcanoPrec = vector;
+                    else if (parameterString == "lavaTemp") _terrainGenParameters.lavaTemp = vector;
+                    else if (parameterString == "lavaPrec") _terrainGenParameters.lavaPrec = vector;
                     else {
                         MessageManager::displayMessage("Unknown biome dist parameter: " + parameterString, 5, DEBUG);
                     }

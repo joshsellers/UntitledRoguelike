@@ -271,7 +271,9 @@ private:
                 {TERRAIN_TYPE::FLESH, "B"},
                 {TERRAIN_TYPE::GRASS_FOREST, "C"},
                 {TERRAIN_TYPE::RIVER, "D"},
-                {TERRAIN_TYPE::FUNGUS, "E"}
+                {TERRAIN_TYPE::FUNGUS, "E"},
+                {TERRAIN_TYPE::VOLCANO, "F"},
+                {TERRAIN_TYPE::LAVA, "G"}
             };
 
             const int mapSize = MiniMapGenerator::CHUNK_SIZE_SCALED * MiniMapGenerator::MAP_SIZE_DEFAULT_CHUNKS;
