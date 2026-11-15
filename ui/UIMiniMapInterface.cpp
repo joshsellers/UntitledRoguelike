@@ -108,6 +108,12 @@ void UIMiniMapInterface::draw(sf::RenderTexture& surface) {
                 col = (sf::Uint32)TERRAIN_COLOR::FLESH;
             } else if (terrainType == TERRAIN_TYPE::FUNGUS) {
                 col = (sf::Uint32)TERRAIN_COLOR::FUNGUS;
+            } else if (terrainType == TERRAIN_TYPE::VOLCANO) {
+                col = (sf::Uint32)TERRAIN_COLOR::VOLCANO;
+            } else if (terrainType == TERRAIN_TYPE::LAVA) {
+                col = (sf::Uint32)TERRAIN_COLOR::LAVA;
+            } else if (terrainType == TERRAIN_TYPE::BLACK_SAND) {
+                col == (sf::Uint32)TERRAIN_COLOR::BLACK_SAND;
             }
 
             col = (col << 8) + 0xFF;

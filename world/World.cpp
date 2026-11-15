@@ -1203,6 +1203,9 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
             if (volcano && val < oceanShallowRange) {
                 data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::LAVA;
                 rgb = (sf::Uint32)TERRAIN_COLOR::LAVA;
+            } else if (volcano && val < sandRange) {
+                data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::BLACK_SAND;
+                rgb = (sf::Uint32)TERRAIN_COLOR::BLACK_SAND;
             }
 
             terrainType = data[dX + dY * CHUNK_SIZE];

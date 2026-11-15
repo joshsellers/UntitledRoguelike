@@ -273,7 +273,8 @@ private:
                 {TERRAIN_TYPE::RIVER, "D"},
                 {TERRAIN_TYPE::FUNGUS, "E"},
                 {TERRAIN_TYPE::VOLCANO, "F"},
-                {TERRAIN_TYPE::LAVA, "G"}
+                {TERRAIN_TYPE::LAVA, "G"},
+                {TERRAIN_TYPE::BLACK_SAND, "H"}
             };
 
             const int mapSize = MiniMapGenerator::CHUNK_SIZE_SCALED * MiniMapGenerator::MAP_SIZE_DEFAULT_CHUNKS;
@@ -583,7 +584,10 @@ private:
                 {'B', TERRAIN_TYPE::FLESH},
                 {'C', TERRAIN_TYPE::GRASS_FOREST},
                 {'D', TERRAIN_TYPE::RIVER},
-                {'E', TERRAIN_TYPE::FUNGUS}
+                {'E', TERRAIN_TYPE::FUNGUS},
+                {'F', TERRAIN_TYPE::VOLCANO},
+                {'G', TERRAIN_TYPE::LAVA},
+                {'H', TERRAIN_TYPE::BLACK_SAND}
             };
 
             for (const std::string& chunk : data) {

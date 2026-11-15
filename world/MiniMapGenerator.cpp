@@ -12,7 +12,7 @@ void MiniMapGenerator::blitChunk(Chunk& chunk) {
     for (int y = 0; y < CHUNK_SIZE_SCALED; y++) {
         for (int x = 0; x < CHUNK_SIZE_SCALED; x++) {
             const int sectionSize = (CHUNK_SIZE / CHUNK_SIZE_SCALED);
-            constexpr int biomeCount = 14;
+            constexpr int biomeCount = 17;
             int terrainTypeCounts[biomeCount]{};
             for (int ya = sectionSize * y; ya < sectionSize * y + sectionSize; ya++) {
                 for (int xa = sectionSize * x; xa < sectionSize * x + sectionSize; xa++) {

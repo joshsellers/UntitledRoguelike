@@ -27,7 +27,8 @@ enum class TERRAIN_COLOR : sf::Uint32 {
     FOREST = 0x55A51A,
 
     VOLCANO = 0xB86344,
-    LAVA = 0xEEAC1C
+    LAVA = 0xEEAC1C,
+    BLACK_SAND = 0x242305
 };
 
 #endif

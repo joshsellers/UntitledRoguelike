@@ -24,7 +24,8 @@ enum class TERRAIN_TYPE : unsigned int {
     RIVER         = 12,
     FUNGUS        = 13,
     VOLCANO       = 14,
-    LAVA          = 15
+    LAVA          = 15,
+    BLACK_SAND    = 16
 };
 
 struct Chunk {
