@@ -76,6 +76,7 @@
 #include "../inventory/RecentItemUnlockTracker.h"
 #include "../core/FinalBossEffectManager.h"
 #include "entities/DevBoss.h"
+#include "entities/CharredTree.h"
 
 World::World(std::shared_ptr<Player> player, bool& showDebug) : _showDebug(showDebug) {
     _player = player;
@@ -869,6 +870,7 @@ void World::generateChunkScatters(Chunk& chunk) {
     constexpr int forestSmallTreeSpawnRate = 20;
     constexpr int smallShroomSpawnRate = 40;
     constexpr int largeShroomSpawnRate = 850;
+    constexpr int cTreeSpawnRate = 187;
 
     bool spawnedShopThisChunk = false;
     bool spawnedAltarThisChunk = false;
@@ -885,7 +887,7 @@ void World::generateChunkScatters(Chunk& chunk) {
             int dY = y - chY;
 
             const TERRAIN_TYPE terrainType = chunk.terrainData[dX + dY * CHUNK_SIZE];
-            if (!spawnedShopThisChunk && terrainType != TERRAIN_TYPE::WATER && terrainType != TERRAIN_TYPE::LAVA && terrainType != TERRAIN_TYPE::EMPTY && terrainType != TERRAIN_TYPE::SAND 
+            if (!spawnedShopThisChunk && terrainType != TERRAIN_TYPE::WATER && terrainType != TERRAIN_TYPE::LAVA && terrainType != TERRAIN_TYPE::EMPTY && terrainType != TERRAIN_TYPE::SAND
                 && terrainType != TERRAIN_TYPE::MOUNTAIN_HIGH) {
                 boost::random::uniform_int_distribution<> shopDist(0, shopSpawnRate);
                 if (shopDist(gen) == 0 && !isPropDestroyedAt(sf::Vector2f(x, y))) {
@@ -901,9 +903,9 @@ void World::generateChunkScatters(Chunk& chunk) {
                             if (Tutorial::isCompleted() && getCurrentWaveNumber() < SHOPS_CLOSED_WAVE) {
                                 MessageManager::displayMessage("There's a shop around here somewhere!", 5, NORMAL, "NONE");
                             }
-                            shopSeenAt(sf::Vector2f(x, y)); 
+                            shopSeenAt(sf::Vector2f(x, y));
                         }
-                        
+
                         if (!shopSeen && getPlayer()->getInventory().hasItem(Item::getIdFromName("Map"))) {
                             MiniMapGenerator::markPoi(sf::Vector2f(x, y));
                             shopSeenAt(sf::Vector2f(x, y));
@@ -948,6 +950,13 @@ void World::generateChunkScatters(Chunk& chunk) {
                     std::shared_ptr<Cactus> cactus = std::shared_ptr<Cactus>(new Cactus(sf::Vector2f(x, y), _spriteSheet));
                     cactus->setWorld(this);
                     _scatterBuffer.push_back(cactus);
+                }
+            } else if (terrainType == TERRAIN_TYPE::VOLCANO) {
+                boost::random::uniform_int_distribution<> cTreeDist(0, cTreeSpawnRate);
+                if (cTreeDist(gen) == 0 && !isPropDestroyedAt(sf::Vector2f(x, y))) {
+                    std::shared_ptr<CharredTree> cTree = std::shared_ptr<CharredTree>(new CharredTree(sf::Vector2f(x, y), _spriteSheet));
+                    cTree->setWorld(this);
+                    _scatterBuffer.push_back(cTree);
                 }
             } else if (terrainType == TERRAIN_TYPE::SAVANNA) {
                 boost::random::uniform_int_distribution<> smallTreeDist(0, smallSavannaTreeSpawnRate);
