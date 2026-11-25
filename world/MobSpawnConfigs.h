@@ -4,7 +4,7 @@
 #include "MobSpawnData.h"
 
 constexpr int THIEF_CHANCE = 1000;
-const BiomeMobSpawnData MOB_SPAWN_DATA[9] = {
+const BiomeMobSpawnData MOB_SPAWN_DATA[12] = {
     BiomeMobSpawnData(TERRAIN_TYPE::WATER, {
         //MobSpawnData(MOB_TYPE::SHARK, 10, 1, 2)
     }),
@@ -44,7 +44,11 @@ const BiomeMobSpawnData MOB_SPAWN_DATA[9] = {
     BiomeMobSpawnData(TERRAIN_TYPE::FUNGUS, {
         MobSpawnData(MOB_TYPE::MUSHROID, 12, 1, 1, 0),
         MobSpawnData(MOB_TYPE::THIEF, THIEF_CHANCE, 1, 1, 1)
-    })
+    }),
+
+    BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::LAVA, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {})
 };
 
 constexpr int CHEESE_BOSS_CHANCE = 18;
@@ -55,7 +59,7 @@ constexpr int BOMB_ENEMY_CHANCE = 16;
 constexpr int BLINKER_CHANCE = 55;
 constexpr int BLINKER_WAVE = 5;
 
-const BiomeMobSpawnData ENEMY_SPAWN_DATA[9] = {
+const BiomeMobSpawnData ENEMY_SPAWN_DATA[12] = {
     BiomeMobSpawnData(TERRAIN_TYPE::WATER, {}),
 
     BiomeMobSpawnData(TERRAIN_TYPE::GRASS, {
@@ -122,7 +126,11 @@ const BiomeMobSpawnData ENEMY_SPAWN_DATA[9] = {
         MobSpawnData(MOB_TYPE::BOMB_BOY, BOMB_ENEMY_CHANCE, 4, 8, BOMB_BOY_WAVE),
         MobSpawnData(MOB_TYPE::MEGA_BOMB_BOY, BOMB_ENEMY_CHANCE, 1, 4, MEGA_BOMB_BOY_WAVE),
         MobSpawnData(MOB_TYPE::BLINKER, BLINKER_CHANCE, 5, 6, BLINKER_WAVE)
-    })
+    }),
+
+    BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::LAVA, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {})
 };
 
 #endif
