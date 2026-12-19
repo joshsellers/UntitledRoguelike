@@ -1159,7 +1159,7 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
 
             bool flesh = rareBiomeTemp > fleshTemp.x && rareBiomeTemp < fleshTemp.y && rareBiomePrec > fleshPrec.x && rareBiomePrec < fleshPrec.y;
             bool fungus = rareBiomeTemp > fungusTemp.x && rareBiomeTemp < fungusTemp.y && rareBiomePrec > fungusPrec.x && rareBiomePrec < fungusPrec.y
-                && true;// LocalAchievementManager::isUnlocked(ACHIEVEMENT::DEFEAT_SHROOMBOSS); DONT FORGET TO UNCOMMENT THIS
+                && LocalAchievementManager::isUnlocked(ACHIEVEMENT::DEFEAT_SHROOMBOSS); 
             bool volcano = rareBiomeTemp > volcanoTemp.x && rareBiomeTemp < volcanoTemp.y && rareBiomePrec > volcanoPrec.x && rareBiomePrec < volcanoPrec.y;
 
             if (_seed == 124959026) flesh = true;
