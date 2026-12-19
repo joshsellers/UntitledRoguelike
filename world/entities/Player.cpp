@@ -663,7 +663,7 @@ void Player::move(float xa, float ya) {
 
 
     if ((!colliding) && (xa != 0 || ya != 0)) {
-        const int deltaPos = std::max(std::abs(xa), std::abs(ya));
+        const float deltaPos = std::max(std::abs(xa), std::abs(ya));
         constexpr float metersPerPixel = 0.053;
         const float distMoved = (float)deltaPos * metersPerPixel;
 
