@@ -1067,6 +1067,7 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
             int dX = x - chX;
             int dY = y - chY;
 
+            bool isMountainPeak = false;
             if (val < seaLevel) {
                 rgb = (sf::Uint32)TERRAIN_COLOR::WATER_DEEP;
                 data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::WATER;
@@ -1094,6 +1095,7 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
             } else {
                 rgb = (sf::Uint32)TERRAIN_COLOR::MOUNTAIN_HIGH;
                 data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::MOUNTAIN_HIGH;
+                isMountainPeak = true;
             }
             
             // biomes
@@ -1169,6 +1171,11 @@ sf::Image World::generateChunkTerrain(Chunk& chunk) {
                 AchievementManager::unlock(FLESHY);
             } else if (fungus && _seed != 4134632056) {
                 AchievementManager::unlock(SHROOMY);
+            }
+
+            if (volcano && isMountainPeak) {
+                rgb = (sf::Uint32)TERRAIN_COLOR::WARM_MOUNTAIN_HIGH;
+                data[dX + dY * CHUNK_SIZE] = TERRAIN_TYPE::WARM_MOUNTAIN_HIGH;
             }
 
             TERRAIN_TYPE terrainType = data[dX + dY * CHUNK_SIZE];

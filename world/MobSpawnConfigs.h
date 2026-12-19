@@ -4,7 +4,7 @@
 #include "MobSpawnData.h"
 
 constexpr int THIEF_CHANCE = 1000;
-const BiomeMobSpawnData MOB_SPAWN_DATA[12] = {
+const BiomeMobSpawnData MOB_SPAWN_DATA[13] = {
     BiomeMobSpawnData(TERRAIN_TYPE::WATER, {
         //MobSpawnData(MOB_TYPE::SHARK, 10, 1, 2)
     }),
@@ -48,7 +48,8 @@ const BiomeMobSpawnData MOB_SPAWN_DATA[12] = {
 
     BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {}),
     BiomeMobSpawnData(TERRAIN_TYPE::LAVA, {}),
-    BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {})
+    BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::WARM_MOUNTAIN_HIGH, {})
 };
 
 constexpr int CHEESE_BOSS_CHANCE = 18;
@@ -59,7 +60,7 @@ constexpr int BOMB_ENEMY_CHANCE = 16;
 constexpr int BLINKER_CHANCE = 55;
 constexpr int BLINKER_WAVE = 5;
 
-const BiomeMobSpawnData ENEMY_SPAWN_DATA[12] = {
+const BiomeMobSpawnData ENEMY_SPAWN_DATA[13] = {
     BiomeMobSpawnData(TERRAIN_TYPE::WATER, {}),
 
     BiomeMobSpawnData(TERRAIN_TYPE::GRASS, {
@@ -130,7 +131,8 @@ const BiomeMobSpawnData ENEMY_SPAWN_DATA[12] = {
 
     BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {}),
     BiomeMobSpawnData(TERRAIN_TYPE::LAVA, {}),
-    BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {})
+    BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::WARM_MOUNTAIN_HIGH, {})
 };
 
 #endif

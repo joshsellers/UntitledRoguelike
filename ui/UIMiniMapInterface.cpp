@@ -113,7 +113,9 @@ void UIMiniMapInterface::draw(sf::RenderTexture& surface) {
             } else if (terrainType == TERRAIN_TYPE::LAVA) {
                 col = (sf::Uint32)TERRAIN_COLOR::LAVA;
             } else if (terrainType == TERRAIN_TYPE::BLACK_SAND) {
-                col == (sf::Uint32)TERRAIN_COLOR::BLACK_SAND;
+                col = (sf::Uint32)TERRAIN_COLOR::BLACK_SAND;
+            } else if (terrainType == TERRAIN_TYPE::WARM_MOUNTAIN_HIGH) {
+                col = (sf::Uint32)TERRAIN_COLOR::WARM_MOUNTAIN_HIGH;
             }
 
             col = (col << 8) + 0xFF;
