@@ -194,7 +194,7 @@ std::map<const std::string, const std::function<bool(Entity*, Interpreter*)>> Sc
             MiniMapGenerator::reset();
             
             for (const auto& entity : world->getEntities()) {
-                if (entity->getSaveId() != ORBITER && entity->getSaveId() != PLAYER) {
+                if (entity->getSaveId() != ORBITER && entity->getSaveId() != PLAYER && entity->getSaveId() != SCYTHE && entity->getSaveId() != DOG) {
                     entity->deactivate();
                 }
             }
