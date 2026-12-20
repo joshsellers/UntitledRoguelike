@@ -69,6 +69,8 @@ void ShopCasino::update() {
                     _slotIndices[i] = 0;
                 }
             }
+
+            SoundManager::playSound("slotspin");
         }
 
         _ticksRolled++;
