@@ -48,6 +48,7 @@ public:
     static void receiveControllerEvent(sf::Event& event);
 
     static void addListener(std::shared_ptr<GamePadListener> listener);
+    static void removeListener(GamePadListener* listener);
 
 private:
     inline static unsigned int _id = 0;
