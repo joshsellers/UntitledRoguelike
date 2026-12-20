@@ -3,6 +3,7 @@
 #include "../../core/InputBindings.h"
 #include "DroppedItem.h"
 #include "../../core/SoundManager.h"
+#include "../../statistics/StatManager.h"
 
 
 constexpr int DIGITS_X = 928;
@@ -37,8 +38,7 @@ ShopCasino::ShopCasino(sf::Vector2f pos, std::shared_ptr<sf::Texture> spriteShee
 
 void ShopCasino::update() {
     if (!getWorld()->playerIsInShop()) {
-        getWorld()->getPlayer()->getInventory().addItem(Item::PENNY.getId(), _balance);
-        _balance = 0;
+        cashOut(false);
         GamePad::removeListener(this);
         deactivate();
         return;
@@ -49,6 +49,7 @@ void ShopCasino::update() {
             if (getWorld()->getPlayer()->getInventory().hasItem(Item::PENNY.getId())) {
                 getWorld()->getPlayer()->getInventory().removeItem(Item::PENNY.getId(), 1);
                 _balance += 1;
+                _buyIn += 1;
                 if (_depositIntervalMillis > 25LL) SoundManager::playSound("atmdeposit");
                 setDigits();
 
@@ -138,6 +139,8 @@ void ShopCasino::score() {
         }
     }
 
+    if (_balance == 0) _buyIn = 0;
+
     setDigits();
 }
 
@@ -222,6 +225,21 @@ void ShopCasino::setDigits() {
     }
 }
 
+void ShopCasino::cashOut(bool playSound) {
+    if (_balance != 0) {
+        getWorld()->getPlayer()->getInventory().addItem(Item::PENNY.getId(), _balance);
+
+        if (_balance > _buyIn) {
+            StatManager::increaseStat(PENNIES_COLLECTED, _balance - _buyIn);
+        }
+
+        _balance = 0;
+        _buyIn = 0;
+        setDigits();
+        if (playSound) SoundManager::playSound("coinpickup");
+    }
+}
+
 void ShopCasino::controllerButtonReleased(GAMEPAD_BUTTON button) {
     if (_balance != 0 && !_isRolling && button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT) 
         && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
@@ -229,10 +247,7 @@ void ShopCasino::controllerButtonReleased(GAMEPAD_BUTTON button) {
     }
     
     if (_balance != 0 && !_isRolling && button == GAMEPAD_BUTTON::A && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
-        getWorld()->getPlayer()->getInventory().addItem(Item::PENNY.getId(), _balance);
-        _balance = 0;
-        setDigits();
-        SoundManager::playSound("coinpickup");
+        cashOut();
     }
 
     if (button == GAMEPAD_BUTTON::B) {

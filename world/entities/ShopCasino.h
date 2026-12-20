@@ -41,6 +41,7 @@ private:
     sf::Sprite _digitSprites[_numDigits];
 
     unsigned int _balance = 0;
+    unsigned int _buyIn = 0;
 
     void setDigits();
 
@@ -59,6 +60,8 @@ private:
 
     static const long long _defaultDepositInterval = 125LL;
     long long _depositIntervalMillis = _defaultDepositInterval;
+
+    void cashOut(bool playSound = true);
 };
 
 #endif
