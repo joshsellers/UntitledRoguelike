@@ -44,28 +44,17 @@ void ShopCasino::update() {
         return;
     }
 
-    for (const auto& entity : getWorld()->getEntities()) {
-        if (entity->getSaveId() == DROPPED_ITEM && entity->isActive() && entity->getSprite().getGlobalBounds().intersects(getHitBox())) {
-            DroppedItem* droppedItem = dynamic_cast<DroppedItem*>(entity.get());
-            if (droppedItem->getItemId() == Item::PENNY.getId()) {
-                const unsigned int droppedAmount = droppedItem->getAmount();
-                const unsigned int maxValue = std::pow(10, _numDigits) - 1;
-                if ((unsigned int)_balance + droppedAmount > maxValue) {
-                    const unsigned int addAmount = maxValue - _balance;
-                    const unsigned int returnAmount = droppedAmount - addAmount;
-
-                    _balance += addAmount;
-                    getWorld()->getPlayer()->getInventory().addItem(Item::PENNY.getId(), returnAmount);
-
-                    if (addAmount > 0) SoundManager::playSound("atmdeposit");
-                } else {
-                    _balance += droppedAmount;
-                    SoundManager::playSound("atmdeposit");
-                }
-
+    if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis) {
+        if (_balance < 99999 && !_isRolling) {
+            if (getWorld()->getPlayer()->getInventory().hasItem(Item::PENNY.getId())) {
+                getWorld()->getPlayer()->getInventory().removeItem(Item::PENNY.getId(), 1);
+                _balance += 1;
+                if (_depositIntervalMillis > 25LL) SoundManager::playSound("atmdeposit");
                 setDigits();
 
-                droppedItem->deactivate();
+                _lastDepositTime = currentTimeMillis();
+
+                if (_depositIntervalMillis > 0) _depositIntervalMillis--;
             }
         }
     }
@@ -243,10 +232,14 @@ void ShopCasino::controllerButtonReleased(GAMEPAD_BUTTON button) {
         setDigits();
         SoundManager::playSound("coinpickup");
     }
+
+    if (button == GAMEPAD_BUTTON::B) {
+        _depositIntervalMillis = _defaultDepositInterval;
+    }
 }
 
 void ShopCasino::controllerButtonPressed(GAMEPAD_BUTTON button) {
-
+    
 }
 
 void ShopCasino::gamepadDisconnected() {
