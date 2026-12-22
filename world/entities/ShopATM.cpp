@@ -4,6 +4,8 @@
 #include "../../core/InputBindings.h"
 #include "../../core/SoundManager.h"
 #include "../../statistics/StatManager.h"
+#include "../../ui/UIHandler.h"
+#include "../../ui/UIControlsDisplay.h"
 
 constexpr int DIGITS_X = 928;
 constexpr int DIGITS_Y = 128;
@@ -68,22 +70,6 @@ void ShopATM::update() {
         setDigits();
         _lastATMValue = StatManager::getOverallStat(ATM_AMOUNT);
     }
-
-    constexpr long long tipCooldown = 30000LL;
-    if (currentTimeMillis() - _lastTouchTime >= tipCooldown && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
-        const std::string withdrawButtonName =
-            GamePad::isConnected() ?
-            InputBindingManager::getGamepadButtonName(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT))
-            : InputBindingManager::getKeyName(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT));
-
-        const std::string depositButtonName =
-            GamePad::isConnected() ?
-            InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::B)
-            : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
-
-        MessageManager::displayMessage("Press/hold " + depositButtonName + " to deposit.\nPress/hold " + withdrawButtonName + " to withdraw.", 10, NORMAL, "NONE");
-        _lastTouchTime = currentTimeMillis();
-    }
 }
 
 void ShopATM::draw(sf::RenderTexture& surface) {
@@ -92,6 +78,8 @@ void ShopATM::draw(sf::RenderTexture& surface) {
     for (const auto& sprite : _digitSprites) {
         surface.draw(sprite);
     }
+
+    if (getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) drawControlsDisplay();
 }
 
 void ShopATM::loadSprite(std::shared_ptr<sf::Texture> spriteSheet) {
@@ -105,6 +93,10 @@ void ShopATM::loadSprite(std::shared_ptr<sf::Texture> spriteSheet) {
         _digitSprites[i].setTexture(*spriteSheet);
         _digitSprites[i].setPosition(getPosition().x + 9 + i * 5, getPosition().y + 26);
     }
+
+    _buttonSprite.setTexture(UIHandler::getUISpriteSheet().get());
+    _buttonSprite.setSize(sf::Vector2f(UIElement::getRelativeHeight(4.f), UIElement::getRelativeHeight(4.f)));
+    _font.loadFromFile("res/font.ttf");
 }
 
 void ShopATM::setDigits() {
@@ -157,4 +149,32 @@ void ShopATM::gamepadDisconnected() {
 
 void ShopATM::gamepadConnected() {
 
+}
+
+void ShopATM::drawControlsDisplay() {
+    sf::Text controlLabel;
+    controlLabel.setFont(_font);
+    controlLabel.setCharacterSize(UIElement::getRelativeWidth(1.25f));
+    const float x = 0.5f;
+    const float xTextPadding = 3.5f;
+    const float y = 0.5f;
+    const float ySpacing = 4.f;
+
+    sf::RenderTexture* uiSurface = UIHandler::getUISurface();
+
+    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::B));
+    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 0));
+    uiSurface->draw(_buttonSprite);
+
+    controlLabel.setString("deposit");
+    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 0 + 0.5f));
+    uiSurface->draw(controlLabel);
+
+    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)));
+    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 1));
+    uiSurface->draw(_buttonSprite);
+
+    controlLabel.setString("withdraw");
+    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 1 + 0.5f));
+    uiSurface->draw(controlLabel);
 }

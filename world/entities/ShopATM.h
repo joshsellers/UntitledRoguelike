@@ -20,14 +20,16 @@ public:
     virtual void gamepadConnected();
 
 private:
+    sf::Font _font;
+    sf::RectangleShape _buttonSprite;
+    void drawControlsDisplay();
+
     static const unsigned int _numDigits = 3;
     sf::Sprite _digitSprites[_numDigits];
 
     unsigned int _lastATMValue = 0;
 
     void setDigits();
-
-    long long _lastTouchTime = 0LL;
 
     long long _interactPressTime = 0LL;
     long long _lastWithdrawTime = 0LL;

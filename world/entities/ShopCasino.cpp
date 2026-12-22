@@ -4,6 +4,8 @@
 #include "DroppedItem.h"
 #include "../../core/SoundManager.h"
 #include "../../statistics/StatManager.h"
+#include "../../ui/UIHandler.h"
+#include "../../ui/UIControlsDisplay.h"
 
 
 constexpr int DIGITS_X = 928;
@@ -95,27 +97,6 @@ void ShopCasino::update() {
         _lastSignOn = _signAnimCounter;
     }
     _signAnimCounter++;
-
-    constexpr long long tipCooldown = 30000LL;
-    if (currentTimeMillis() - _lastTouchTime >= tipCooldown && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
-        const std::string spinButtonName =
-            GamePad::isConnected() ?
-            InputBindingManager::getGamepadButtonName(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT))
-            : InputBindingManager::getKeyName(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT));
-
-        const std::string depositButtonName =
-            GamePad::isConnected() ?
-            InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::B)
-            : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
-
-        const std::string cashOutButtonName =
-            GamePad::isConnected() ?
-            InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::A)
-            : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
-
-        MessageManager::displayMessage("Press/hold " + depositButtonName + " to place a bet.\nPress " + spinButtonName + " to spin.\nPress " + cashOutButtonName + " to cash out.", 10, NORMAL, "NONE");
-        _lastTouchTime = currentTimeMillis();
-    }
 }
 
 void ShopCasino::score() {
@@ -202,6 +183,8 @@ void ShopCasino::draw(sf::RenderTexture& surface) {
     if (!_signOn) {
         surface.draw(_signSprite);
     }
+
+    if (getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) drawControlsDisplay();
 }
 
 void ShopCasino::loadSprite(std::shared_ptr<sf::Texture> spriteSheet) {
@@ -232,6 +215,11 @@ void ShopCasino::loadSprite(std::shared_ptr<sf::Texture> spriteSheet) {
         674, 130, 28, 10
     ));
     _signSprite.setPosition(getPosition().x + 2, getPosition().y + 7);
+
+
+    _buttonSprite.setTexture(UIHandler::getUISpriteSheet().get());
+    _buttonSprite.setSize(sf::Vector2f(UIElement::getRelativeHeight(4.f), UIElement::getRelativeHeight(4.f)));
+    _font.loadFromFile("res/font.ttf");
 }
 
 void ShopCasino::setDigits() {
@@ -292,4 +280,40 @@ void ShopCasino::gamepadDisconnected() {
 
 void ShopCasino::gamepadConnected() {
 
+}
+
+void ShopCasino::drawControlsDisplay() {
+    sf::Text controlLabel;
+    controlLabel.setFont(_font);
+    controlLabel.setCharacterSize(UIElement::getRelativeWidth(1.25f));
+    const float x = 0.5f;
+    const float xTextPadding = 3.5f;
+    const float y = 0.5f;
+    const float ySpacing = 4.f;
+
+    sf::RenderTexture* uiSurface = UIHandler::getUISurface();
+
+    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::B));
+    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 0));
+    uiSurface->draw(_buttonSprite);
+
+    controlLabel.setString("place a bet");
+    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 0 + 0.5f));
+    uiSurface->draw(controlLabel);
+
+    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)));
+    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 1));
+    uiSurface->draw(_buttonSprite);
+
+    controlLabel.setString("spin");
+    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 1 + 0.5f));
+    uiSurface->draw(controlLabel);
+
+    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::A));
+    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 2));
+    uiSurface->draw(_buttonSprite);
+
+    controlLabel.setString("cash out");
+    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 2 + 0.5f));
+    uiSurface->draw(controlLabel);
 }

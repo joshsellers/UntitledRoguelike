@@ -29,6 +29,10 @@ public:
     virtual void gamepadConnected();
 
 private:
+    sf::Font _font;
+    sf::RectangleShape _buttonSprite;
+    void drawControlsDisplay();
+
     sf::Sprite _signSprite;
     sf::Sprite _leverSprite;
 
@@ -44,8 +48,6 @@ private:
     unsigned int _buyIn = 0;
 
     void setDigits();
-
-    long long _lastTouchTime = 0LL;
 
     bool _isRolling = false;
     int _ticksRolled = 0;
