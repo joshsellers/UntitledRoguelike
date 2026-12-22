@@ -283,37 +283,39 @@ void ShopCasino::gamepadConnected() {
 }
 
 void ShopCasino::drawControlsDisplay() {
-    sf::Text controlLabel;
-    controlLabel.setFont(_font);
-    controlLabel.setCharacterSize(UIElement::getRelativeWidth(1.25f));
-    const float x = 0.5f;
-    const float xTextPadding = 3.5f;
-    const float y = 0.5f;
-    const float ySpacing = 4.f;
+    if (GamePad::isConnected()) {
+        sf::Text controlLabel;
+        controlLabel.setFont(_font);
+        controlLabel.setCharacterSize(UIElement::getRelativeWidth(1.25f));
+        const float x = 0.5f;
+        const float xTextPadding = 3.5f;
+        const float y = 0.5f;
+        const float ySpacing = 4.f;
 
-    sf::RenderTexture* uiSurface = UIHandler::getUISurface();
+        sf::RenderTexture* uiSurface = UIHandler::getUISurface();
 
-    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::B));
-    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 0));
-    uiSurface->draw(_buttonSprite);
+        _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::B));
+        _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 0));
+        uiSurface->draw(_buttonSprite);
 
-    controlLabel.setString("place a bet");
-    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 0 + 0.5f));
-    uiSurface->draw(controlLabel);
+        controlLabel.setString("place a bet");
+        controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 0 + 0.5f));
+        uiSurface->draw(controlLabel);
 
-    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)));
-    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 1));
-    uiSurface->draw(_buttonSprite);
+        _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)));
+        _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 1));
+        uiSurface->draw(_buttonSprite);
 
-    controlLabel.setString("spin");
-    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 1 + 0.5f));
-    uiSurface->draw(controlLabel);
+        controlLabel.setString("spin");
+        controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 1 + 0.5f));
+        uiSurface->draw(controlLabel);
 
-    _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::A));
-    _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 2));
-    uiSurface->draw(_buttonSprite);
+        _buttonSprite.setTextureRect(UIControlsDisplay::getButtonIcon(GAMEPAD_BUTTON::A));
+        _buttonSprite.setPosition(UIElement::getRelativePos(x, y + ySpacing * 2));
+        uiSurface->draw(_buttonSprite);
 
-    controlLabel.setString("cash out");
-    controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 2 + 0.5f));
-    uiSurface->draw(controlLabel);
+        controlLabel.setString("cash out");
+        controlLabel.setPosition(UIElement::getRelativePos(x + xTextPadding, y + ySpacing * 2 + 0.5f));
+        uiSurface->draw(controlLabel);
+    }
 }
