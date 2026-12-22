@@ -35,9 +35,11 @@ void ShopATM::update() {
     }
 
     if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis) {
+        const unsigned int maxValue = std::pow(10, _numDigits) - 1;
+
         const unsigned int currentValue = StatManager::getOverallStat(ATM_AMOUNT);
         const unsigned int incrementAmount = _depositIntervalMillis > 0 ? 1 : currentValue / 100 + 1;
-        if (currentValue + incrementAmount < 1000) {
+        if (currentValue + incrementAmount <= maxValue) {
             Inventory& pInv = getWorld()->getPlayer()->getInventory();
             if (pInv.hasItem(Item::PENNY.getId())
                 && pInv.getItemAmountAt(pInv.findItem(Item::PENNY.getId())) >= incrementAmount) {
@@ -49,7 +51,7 @@ void ShopATM::update() {
 
                 if (_depositIntervalMillis > 0) _depositIntervalMillis--;
             }
-        }
+        } else if (currentValue + incrementAmount > maxValue) _depositIntervalMillis = _defaultDepositInterval;
     }
 
     constexpr long long withdrawInterval = 75LL;

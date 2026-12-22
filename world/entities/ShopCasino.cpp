@@ -45,8 +45,10 @@ void ShopCasino::update() {
     }
 
     if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis) {
+        const unsigned int maxBalance = std::pow(10, _numDigits) - 1;
+
         const unsigned int incrementAmount = _depositIntervalMillis > 0 ? 1 : _balance / 1000 + 1;
-        if (_balance + incrementAmount < 100000 && !_isRolling) {
+        if (_balance + incrementAmount <= maxBalance && !_isRolling) {
             Inventory& pInv = getWorld()->getPlayer()->getInventory();
             if (pInv.hasItem(Item::PENNY.getId())
                 && pInv.getItemAmountAt(pInv.findItem(Item::PENNY.getId())) >= incrementAmount) {
@@ -60,7 +62,7 @@ void ShopCasino::update() {
 
                 if (_depositIntervalMillis > 0) _depositIntervalMillis--;
             }
-        }
+        } else if (_balance + incrementAmount > maxBalance) _depositIntervalMillis = _defaultDepositInterval;
     }
 
     constexpr int rollTimeSeconds = 4;
