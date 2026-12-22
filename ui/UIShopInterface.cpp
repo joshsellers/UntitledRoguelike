@@ -13,6 +13,12 @@ UIShopInterface::UIShopInterface(ShopManager& shopManager, bool buyMode, Invento
     _text.setPosition(basePos.x + getRelativeWidth(12.5f) - _text.getGlobalBounds().width / 2.f, getRelativeHeight(4.f));
 
     _displayControls = false;
+
+    float fontSize = 1;
+    int relativeFontSize = (float)WINDOW_WIDTH * (fontSize / 100);
+    _discountHighlightLabel.setFont(_font);
+    _discountHighlightLabel.setCharacterSize(relativeFontSize);
+    _discountHighlightLabel.setFillColor(sf::Color(0x00B500FF));
 }
 
 void UIShopInterface::buttonPressed(std::string buttonCode) {
@@ -83,7 +89,7 @@ void UIShopInterface::drawAdditionalTooltip(sf::RenderTexture& surface, int mous
 
     std::string ttText = item->getId() == Item::PENNY.getId() ? 
         "The shopkeep can use these to buy\nstuff you want to sell him"
-        : "PRICE: " + std::to_string(price) + "¢" + (discount ? " (" + std::to_string((int)(_shopManager.getDiscount().second * 100)) + "% discount!)" : "") + "\n\n" + item->getDescription();
+        : "PRICE: " + std::to_string(price) + "¢" + "\n\n" + item->getDescription();
     if (!_buyMode && item->getId() == Item::PENNY.getId()) ttText = "Use these to buy stuff";
 
     _tooltipText.setString(ttText);
@@ -100,6 +106,16 @@ void UIShopInterface::drawAdditionalTooltip(sf::RenderTexture& surface, int mous
 
     _tooltipText.setPosition(pos);
 
+    if (discount) {
+        _discountHighlightLabel.setString("PRICE: " + std::to_string(price) + "¢");
+        _discountHighlightLabel.setPosition(pos.x + _discountHighlightLabel.getGlobalBounds().width, pos.y);
+        const std::string discountHighlightTextMeasure = "PRICE: " + std::to_string(price) + "¢" + " (" + std::to_string((int)(_shopManager.getDiscount().second * 100)) + "% discount!)";
+        _discountHighlightLabel.setString(discountHighlightTextMeasure);
+        textWidth = std::max(_tooltipText.getGlobalBounds().width, _discountHighlightLabel.getGlobalBounds().width);
+        const std::string discountHighlightText = "  (" + std::to_string((int)(_shopManager.getDiscount().second * 100)) + "% discount!)";
+        _discountHighlightLabel.setString(discountHighlightText);
+    }
+
     float padding = (float)WINDOW_HEIGHT * (1.f / 100);
 
     float bgWidth = textWidth + padding * 2;
@@ -109,6 +125,7 @@ void UIShopInterface::drawAdditionalTooltip(sf::RenderTexture& surface, int mous
 
     surface.draw(_tooltipBg);
     surface.draw(_tooltipText);
+    if (discount) surface.draw(_discountHighlightLabel);
 }
 
 void UIShopInterface::subDraw(sf::RenderTexture& surface) {

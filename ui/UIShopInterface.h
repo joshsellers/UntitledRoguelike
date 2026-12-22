@@ -22,6 +22,8 @@ protected:
     virtual void subDraw(sf::RenderTexture& surface);
 
 private:
+    sf::Text _discountHighlightLabel;
+
     bool _buyMode;
 
     ShopManager& _shopManager;
