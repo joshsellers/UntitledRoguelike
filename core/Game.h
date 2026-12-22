@@ -214,11 +214,6 @@ private:
 
 	void generateStatsString(std::string& statsString, bool overall, bool useUnderscores = true);
 
-	void atmWithdraw() const;
-	long long _interactPressTime = 0LL;
-	long long _lastWithdrawTime = 0LL;
-	bool _interactReleased = true;
-
 	void changeMagMeterColor();
 
 	void openConfirmationScreen(std::string msg, std::string confirmationCode);

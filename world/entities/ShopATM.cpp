@@ -16,14 +16,6 @@ ShopATM::ShopATM(sf::Vector2f pos, std::shared_ptr<sf::Texture> spriteSheet) : E
 
     _entityType = "shopatm";
 
-   /* _hasColliders = true;
-    sf::FloatRect collider;
-    collider.left = _pos.x;
-    collider.top = _pos.y + 20;
-    collider.width = 96;
-    collider.height = 10;
-    _colliders.push_back(collider);*/
-
     _hitBox.left = _pos.x - 8;
     _hitBox.top = _pos.y;
     _hitBox.width = 48;
@@ -37,31 +29,35 @@ ShopATM::ShopATM(sf::Vector2f pos, std::shared_ptr<sf::Texture> spriteSheet) : E
 
 void ShopATM::update() {
     if (!getWorld()->playerIsInShop()) {
+        GamePad::removeListener(this);
         deactivate();
         return;
     }
 
-    for (const auto& entity : getWorld()->getEntities()) {
-        if (entity->getSaveId() == DROPPED_ITEM && entity->isActive() && entity->getSprite().getGlobalBounds().intersects(getHitBox())) {
-            DroppedItem* droppedItem = dynamic_cast<DroppedItem*>(entity.get());
-            if (droppedItem->getItemId() == Item::PENNY.getId()) {
-                const unsigned int droppedAmount = droppedItem->getAmount();
-                const unsigned int maxValue = std::pow(10, _numDigits) - 1;
-                if ((unsigned int)StatManager::getOverallStat(ATM_AMOUNT) + droppedAmount > maxValue) {
-                    const unsigned int addAmount = maxValue - StatManager::getOverallStat(ATM_AMOUNT);
-                    const unsigned int returnAmount = droppedAmount - addAmount;
+    if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis) {
+        const unsigned int currentValue = StatManager::getOverallStat(ATM_AMOUNT);
+        const unsigned int incrementAmount = _depositIntervalMillis > 0 ? 1 : currentValue / 100 + 1;
+        if (currentValue + incrementAmount < 1000) {
+            Inventory& pInv = getWorld()->getPlayer()->getInventory();
+            if (pInv.hasItem(Item::PENNY.getId())
+                && pInv.getItemAmountAt(pInv.findItem(Item::PENNY.getId())) >= incrementAmount) {
+                pInv.removeItem(Item::PENNY.getId(), incrementAmount);
+                StatManager::increaseStat(ATM_AMOUNT, incrementAmount);
+                if (_depositIntervalMillis > 25LL) SoundManager::playSound("atmdeposit");
 
-                    StatManager::increaseStat(ATM_AMOUNT, addAmount);
-                    getWorld()->getPlayer()->getInventory().addItem(Item::PENNY.getId(), returnAmount);
+                _lastDepositTime = currentTimeMillis();
 
-                    if (addAmount > 0) SoundManager::playSound("atmdeposit");
-                } else {
-                    StatManager::increaseStat(ATM_AMOUNT, droppedAmount);
-                    SoundManager::playSound("atmdeposit");
-                }
-
-                droppedItem->deactivate();
+                if (_depositIntervalMillis > 0) _depositIntervalMillis--;
             }
+        }
+    }
+
+    constexpr long long withdrawInterval = 75LL;
+    constexpr long long interactHoldTime = 500LL;
+    if (!_interactReleased && currentTimeMillis() - _lastWithdrawTime >= withdrawInterval && currentTimeMillis() - _interactPressTime >= interactHoldTime) {
+        if (getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
+            withdraw();
+            _lastWithdrawTime = currentTimeMillis();
         }
     }
 
@@ -77,7 +73,12 @@ void ShopATM::update() {
             InputBindingManager::getGamepadButtonName(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT))
             : InputBindingManager::getKeyName(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT));
 
-        MessageManager::displayMessage("Drop coins to deposit.\nPress/hold " + withdrawButtonName + " to withdraw one penny.", 10, NORMAL, "NONE");
+        const std::string depositButtonName =
+            GamePad::isConnected() ?
+            InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::B)
+            : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
+
+        MessageManager::displayMessage("Press / hold " + depositButtonName + " to deposit.\nPress / hold " + withdrawButtonName + " to withdraw.", 10, NORMAL, "NONE");
         _lastTouchTime = currentTimeMillis();
     }
 }
@@ -119,4 +120,38 @@ void ShopATM::setDigits() {
             DIGITS_X + digits[i] * 4, DIGITS_Y, DIGITS_WIDTH, DIGITS_HEIGHT
         ));
     }
+}
+
+void ShopATM::withdraw() {
+    if ((unsigned int)StatManager::getOverallStat(ATM_AMOUNT) > 0) {
+        StatManager::setOverallStat(ATM_AMOUNT, (unsigned int)StatManager::getOverallStat(ATM_AMOUNT) - 1);
+        getWorld()->getPlayer()->getInventory().addItem(Item::PENNY.getId(), 1);
+        SoundManager::playSound("coinpickup");
+    }
+}
+
+void ShopATM::controllerButtonReleased(GAMEPAD_BUTTON button) {
+    if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
+        _interactReleased = true;
+        withdraw();
+    }
+
+    if (button == GAMEPAD_BUTTON::B) {
+        _depositIntervalMillis = _defaultDepositInterval;
+    }
+}
+
+void ShopATM::controllerButtonPressed(GAMEPAD_BUTTON button) {
+    if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
+        _interactPressTime = currentTimeMillis();
+        _interactReleased = false;
+    }
+}
+
+void ShopATM::gamepadDisconnected() {
+
+}
+
+void ShopATM::gamepadConnected() {
+
 }

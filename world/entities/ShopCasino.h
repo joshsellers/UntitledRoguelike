@@ -57,7 +57,6 @@ private:
     bool _signOn = false;
 
     long long _lastDepositTime = 0LL;
-
     static const long long _defaultDepositInterval = 125LL;
     long long _depositIntervalMillis = _defaultDepositInterval;
 
