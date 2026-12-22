@@ -44,7 +44,8 @@ void ShopCasino::update() {
         return;
     }
 
-    if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis) {
+    if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis 
+        && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
         const unsigned int maxBalance = std::pow(10, _numDigits) - 1;
 
         const unsigned int incrementAmount = _depositIntervalMillis > 0 ? 1 : _balance / 1000 + 1;

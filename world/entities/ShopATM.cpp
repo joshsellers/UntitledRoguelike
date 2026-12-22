@@ -34,7 +34,8 @@ void ShopATM::update() {
         return;
     }
 
-    if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis) {
+    if (GamePad::isButtonPressed(GAMEPAD_BUTTON::B) && currentTimeMillis() - _lastDepositTime >= _depositIntervalMillis 
+        && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
         const unsigned int maxValue = std::pow(10, _numDigits) - 1;
 
         const unsigned int currentValue = StatManager::getOverallStat(ATM_AMOUNT);
@@ -133,7 +134,7 @@ void ShopATM::withdraw() {
 }
 
 void ShopATM::controllerButtonReleased(GAMEPAD_BUTTON button) {
-    if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
+    if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT) && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
         _interactReleased = true;
         withdraw();
     }
@@ -144,7 +145,7 @@ void ShopATM::controllerButtonReleased(GAMEPAD_BUTTON button) {
 }
 
 void ShopATM::controllerButtonPressed(GAMEPAD_BUTTON button) {
-    if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
+    if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT) && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
         _interactPressTime = currentTimeMillis();
         _interactReleased = false;
     }
