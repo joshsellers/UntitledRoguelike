@@ -1626,7 +1626,7 @@ void World::enterBuilding(std::string buildingID, sf::Vector2f buildingPos, bool
         const sf::Vector2f shopkeepPos = _shopKeep->getPosition();
         const unsigned int seed = shopkeepPos.x + shopkeepPos.y * (shopkeepPos.x - shopkeepPos.y);
         srand(seed);
-        if (randomChance(true)) {
+        if (randomChance(atmChance)) {
             std::shared_ptr<ShopATM> shopAtm = std::shared_ptr<ShopATM>(new ShopATM(sf::Vector2f(buildingPos.x + 96 - TILE_SIZE + 3, buildingPos.y), getSpriteSheet()));
             shopAtm->setWorld(this);
             addEntity(shopAtm);

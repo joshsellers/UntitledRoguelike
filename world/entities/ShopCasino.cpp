@@ -92,6 +92,27 @@ void ShopCasino::update() {
         _lastSignOn = _signAnimCounter;
     }
     _signAnimCounter++;
+
+    constexpr long long tipCooldown = 30000LL;
+    if (currentTimeMillis() - _lastTouchTime >= tipCooldown && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
+        const std::string spinButtonName =
+            GamePad::isConnected() ?
+            InputBindingManager::getGamepadButtonName(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT))
+            : InputBindingManager::getKeyName(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT));
+
+        const std::string depositButtonName =
+            GamePad::isConnected() ?
+            InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::B)
+            : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
+
+        const std::string cashOutButtonName =
+            GamePad::isConnected() ?
+            InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::A)
+            : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
+
+        MessageManager::displayMessage("Press/hold " + depositButtonName + " to place a bet.\nPress " + spinButtonName + " to spin.\nPress " + cashOutButtonName + " to cash out.", 10, NORMAL, "NONE");
+        _lastTouchTime = currentTimeMillis();
+    }
 }
 
 void ShopCasino::score() {

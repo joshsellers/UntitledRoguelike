@@ -78,7 +78,7 @@ void ShopATM::update() {
             InputBindingManager::getGamepadButtonName(GAMEPAD_BUTTON::B)
             : "[IF YOU'RE SEEING THIS THE DEVELOPER FORGOT TO DO SOMETHING IMPORTANT]";
 
-        MessageManager::displayMessage("Press / hold " + depositButtonName + " to deposit.\nPress / hold " + withdrawButtonName + " to withdraw.", 10, NORMAL, "NONE");
+        MessageManager::displayMessage("Press/hold " + depositButtonName + " to deposit.\nPress/hold " + withdrawButtonName + " to withdraw.", 10, NORMAL, "NONE");
         _lastTouchTime = currentTimeMillis();
     }
 }
