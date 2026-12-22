@@ -88,7 +88,7 @@ void UIShopInterface::drawAdditionalTooltip(sf::RenderTexture& surface, int mous
     }
 
     std::string ttText = item->getId() == Item::PENNY.getId() ? 
-        "The shopkeep can use these to buy\nstuff you want to sell him"
+        "These are NOT your pennies\nYour pennies are on the other side (if you have any)\n\nThe shopkeep can use these to buy\nstuff you want to sell him"
         : "PRICE: " + std::to_string(price) + "¢" + "\n\n" + item->getDescription();
     if (!_buyMode && item->getId() == Item::PENNY.getId()) ttText = "Use these to buy stuff";
 
