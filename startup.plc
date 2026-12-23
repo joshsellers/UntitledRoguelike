@@ -1,2 +1,4 @@
-disableprog
-tms
+#disableprog
+#tms
+giveability:stopwatch
+sap:stopwatch:count:20

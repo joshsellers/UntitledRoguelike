@@ -1623,6 +1623,13 @@ void World::enterBuilding(std::string buildingID, sf::Vector2f buildingPos, bool
             atmChance += AbilityManager::getParameter(Ability::DEBIT_CARD.getId(), "chance");
         }
 
+        float casinoChance = LocalAchievementManager::isUnlocked(HIGH_ROLLER) ? 0.1f : 0.f;
+        if (AbilityManager::playerHasAbility(Ability::CLUB_CARD.getId())) {
+            casinoChance += AbilityManager::getParameter(Ability::CLUB_CARD.getId(), "chance");
+        }
+
+        if (atmChance >= 1.f && casinoChance >= 1.f) atmChance = 0.5f;
+
         const sf::Vector2f shopkeepPos = _shopKeep->getPosition();
         const unsigned int seed = shopkeepPos.x + shopkeepPos.y * (shopkeepPos.x - shopkeepPos.y);
         srand(seed);
@@ -1631,14 +1638,11 @@ void World::enterBuilding(std::string buildingID, sf::Vector2f buildingPos, bool
             shopAtm->setWorld(this);
             addEntity(shopAtm);
             GamePad::addListener(shopAtm);
-        } else {
-            const float casinoChance = 1.f;
-            if (randomChance(casinoChance)) {
-                std::shared_ptr<ShopCasino> shopCasino = std::shared_ptr<ShopCasino>(new ShopCasino(sf::Vector2f(buildingPos.x + 96 - TILE_SIZE + 3, buildingPos.y), getSpriteSheet()));
-                shopCasino->setWorld(this);
-                addEntity(shopCasino);
-                GamePad::addListener(shopCasino);
-            }
+        } else if (randomChance(casinoChance)) {
+            std::shared_ptr<ShopCasino> shopCasino = std::shared_ptr<ShopCasino>(new ShopCasino(sf::Vector2f(buildingPos.x + 96 - TILE_SIZE + 3, buildingPos.y), getSpriteSheet()));
+            shopCasino->setWorld(this);
+            addEntity(shopCasino);
+            GamePad::addListener(shopCasino);
         }
 
         _player->_pos.x = shopCounter->getPosition().x + 90 - 16;

@@ -25,7 +25,8 @@ enum STATISTIC {
     ATM_AMOUNT,
     SHOPS_BLOWN_UP,
     WAVES_WITHOUT_DAMAGE,
-    TOOK_DAMAGE_THIS_WAVE
+    TOOK_DAMAGE_THIS_WAVE,
+    PENNIES_SPENT
 };
 
 inline std::map<STATISTIC, std::string> STAT_NAMES = {
@@ -48,13 +49,15 @@ inline std::map<STATISTIC, std::string> STAT_NAMES = {
     {ATM_AMOUNT,            "ATM Balance"},
     {SHOPS_BLOWN_UP,        "Shop doors blown up"},
     {WAVES_WITHOUT_DAMAGE,  "Waves cleared without taking damage"},
-    {TOOK_DAMAGE_THIS_WAVE, "Took damage this wave?"}
+    {TOOK_DAMAGE_THIS_WAVE, "Took damage this wave?"},
+    {PENNIES_SPENT,         "Pennies spent at shops"}
 };
 
 inline std::vector<STATISTIC> HIDDEN_STATS = {
     SHOPS_BLOWN_UP,
     WAVES_WITHOUT_DAMAGE,
-    TOOK_DAMAGE_THIS_WAVE
+    TOOK_DAMAGE_THIS_WAVE,
+    PENNIES_SPENT
 };
 
 #endif

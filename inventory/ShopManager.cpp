@@ -39,6 +39,7 @@ bool ShopManager::buy(int itemId, int amount) {
             && Item::ITEMS[itemId]->getId() == Item::BOW.getId()) Tutorial::completeStep(TUTORIAL_STEP::BUY_BOW);
 
         StatManager::increaseStat(ITEMS_PURCHASED, amount);
+        StatManager::increaseStat(PENNIES_SPENT, price);
 
         return true;
     } else {

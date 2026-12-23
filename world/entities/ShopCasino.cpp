@@ -6,6 +6,10 @@
 #include "../../statistics/StatManager.h"
 #include "../../ui/UIHandler.h"
 #include "../../ui/UIControlsDisplay.h"
+#include "../../statistics/AchievementManager.h"
+#include "../../inventory/ConditionalUnlockManager.h"
+#include "../../inventory/abilities/AbilityManager.h"
+#include "../../inventory/abilities/Ability.h"
 
 
 constexpr int DIGITS_X = 928;
@@ -105,7 +109,12 @@ void ShopCasino::score() {
     int score = scores[randomInt(0, SCORE_COUNT - 1)];
 
     bool noDice = false;
-    if (randomChance(0.5f)) {
+    float chance = 0.5f;
+    if (AbilityManager::playerHasAbility(Ability::LUCK.getId())) {
+        chance += AbilityManager::getParameter(Ability::LUCK.getId(), "chance");
+    }
+
+    if (!randomChance(chance)) {
         score = randomInt(0, 5) * 111;
         noDice = true;
     }
@@ -147,7 +156,17 @@ void ShopCasino::score() {
         }
     }
 
-    if (_balance == 0) _buyIn = 0;
+    if (_balance == 0) {
+        if (!getWorld()->getPlayer()->getInventory().hasItem(Item::PENNY.getId())) {
+            AchievementManager::unlock(CLEANED_OUT);
+            ConditionalUnlockManager::increaseUnlockProgress("Club Card", 1.f);
+        }
+
+        _buyIn = 0;
+    } else if (_balance - _buyIn >= 1000000) {
+        AchievementManager::unlock(LUCKY);
+        ConditionalUnlockManager::increaseUnlockProgress("Lucky Clover", 1.f);
+    }
 
     setDigits();
 }

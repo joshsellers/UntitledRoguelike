@@ -1,0 +1,14 @@
+hasAbility = player.hasAbility("Club Card");
+if: not hasAbility {
+    player.addAbility("Club Card");
+}
+
+currentChance = player.getAbilityParameter("Club Card", "chance");
+if: currentChance < 1 {
+    increase = 1 / 20;
+    player.setAbilityParameter("Club Card", "chance", currentChance + increase);
+    return true;
+}
+
+displayMessage("You can't use any more of these (slot machine chance is 100%!)", 5);
+return false;

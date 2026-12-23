@@ -1,0 +1,14 @@
+hasAbility = player.hasAbility("Luck");
+if: not hasAbility {
+    player.addAbility("Luck");
+}
+
+currentChance = player.getAbilityParameter("Luck", "chance");
+if: currentChance < 1 / 2 {
+    increase = 1 / 25;
+    player.setAbilityParameter("Luck", "chance", currentChance + increase);
+    return true;
+}
+
+displayMessage("You can't use any more of these.", 5);
+return false;
