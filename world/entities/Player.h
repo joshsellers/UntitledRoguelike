@@ -105,6 +105,8 @@ private:
     sf::Sprite _armorFeetSprite;
 
     sf::Sprite _toolSprite;
+
+    sf::Sprite _deadSprite;
     
     void drawEquipables(sf::RenderTexture& surface);
     void drawApparel(sf::Sprite& sprite, EQUIPMENT_TYPE equipType, sf::RenderTexture& surface);
@@ -173,6 +175,11 @@ private:
     sf::Vector2f _collisionForce;
 
     float _gamepadAimAngle;
+
+    bool _deathAnimStarted = false;
+    long long _deathStartTime = 0LL;
+    void startDeath();
+    void completeDeath();
 };
 
 #endif

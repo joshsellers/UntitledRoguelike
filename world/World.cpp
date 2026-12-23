@@ -147,7 +147,7 @@ void World::update() {
 
         updateEntities();
         ProjectilePoolManager::update();
-        AbilityManager::updateAbilities(_player.get());
+        if (_player->getHitPoints() > 0) AbilityManager::updateAbilities(_player.get());
 
         removeInactiveEntitiesFromSubgroups();
 
@@ -260,7 +260,7 @@ void World::draw(sf::RenderTexture& surface) {
 
     if (!playerIsInShop()) {
         ProjectilePoolManager::draw(surface);
-        AbilityManager::drawAbilities(_player.get(), surface);
+        if (_player->getHitPoints() > 0) AbilityManager::drawAbilities(_player.get(), surface);
     }
 
     /*if (_showDebug) {

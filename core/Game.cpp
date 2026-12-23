@@ -2154,6 +2154,8 @@ void Game::keyPressed(sf::Keyboard::Key& key) {
 }
 
 void Game::keyReleased(sf::Keyboard::Key& key) {
+    if (_player->_deathAnimStarted) return;
+
     if (EndGameSequence::isActive() && EndGameSequence::fadeComplete() && key != sf::Keyboard::Enter && key != sf::Keyboard::F3 && key != sf::Keyboard::F10 && !_commandMenu->isActive()) {
         EndGameSequence::end();
         return;
@@ -2235,6 +2237,8 @@ void Game::controllerButtonPressed(GAMEPAD_BUTTON button) {
 }
 
 void Game::controllerButtonReleased(GAMEPAD_BUTTON button) {
+    if (_player->_deathAnimStarted) return;
+
     if (EndGameSequence::isActive() && EndGameSequence::fadeComplete()) {
         EndGameSequence::end();
         return;
