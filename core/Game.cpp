@@ -1513,7 +1513,24 @@ void Game::buttonPressed(std::string buttonCode) {
         enableGamepadInput(_newGameMenu);
         _saveStartMenu->hide();
         _newGameMenu->show();
-    } else if (buttonCode == "startnewgame") {
+    } else if (buttonCode == "startnewgame" || buttonCode == "startnewgame_conf") {
+        if (buttonCode == "startnewgame") {
+            bool foundSaveFile = false;
+            for (const std::string fileRaw : SaveManager::getAvailableSaveFiles()) {
+                const std::string file = splitString(fileRaw, ".")[0];
+                if (std::to_string(SELECTED_SAVE_FILE) == file) {
+                    foundSaveFile = true;
+                    break;
+                }
+            }
+
+            if (foundSaveFile) {
+                _newGameMenu->hide();
+                openConfirmationScreen("      You have a saved run for this slot.\nAre you sure you want to start a new run?\n      This will overwrite your saved run.", "startnewgame");
+                return;
+            }
+        }
+
         SaveManager::setCurrentSaveFileName(std::to_string(SELECTED_SAVE_FILE) + ".save");
 
         std::string seedText = _seedField->getText();
@@ -1606,6 +1623,9 @@ void Game::buttonPressed(std::string buttonCode) {
 
         _virtualKeyboardMenu_lower->hide();
         _virtualKeyboardMenu_upper->hide();
+
+        HARD_MODE_ENABLED = false;
+        _hardModeToggleButton->setLabelText(HARD_MODE_ENABLED ? "hard mode: on" : "hard mode: off");
     } else if (buttonCode == "mainmenu") {
         if (_gameStarted && _world.playerIsInShop() && !_exitConfirmed) {
             _pauseMenu->hide();
@@ -2137,6 +2157,11 @@ void Game::buttonPressed(std::string buttonCode) {
                 _exitConfirmed = false;
             } else {
                 if (_isPaused) _pauseMenu->show();
+            }
+        } else if (_confirmationCode == "startnewgame") {
+            if (confirmed) buttonPressed("startnewgame_conf");
+            else {
+                _newGameMenu->show();
             }
         }
 
