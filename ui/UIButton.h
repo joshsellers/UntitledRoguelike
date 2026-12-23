@@ -39,6 +39,8 @@ public:
     bool pressWhenSelected = false;
 
     virtual void show();
+
+    void setAppearanceConfigs(UIAppearanceConfig default, UIAppearanceConfig hover, UIAppearanceConfig clicked);
 protected:
     sf::IntRect getHoverTexture();
     sf::IntRect getClickTexture();
@@ -62,6 +64,10 @@ private:
 
     sf::RectangleShape _controlButtonShape;
     bool _showControlButtonIcon;
+
+    UIAppearanceConfig _defaultConfig = BUTTON_CONFIG;
+    UIAppearanceConfig _hoverConfig = BUTTON_HOVER_CONFIG;
+    UIAppearanceConfig _clickedConfig = BUTTON_CLICKED_CONFIG;
 };
 
 #endif

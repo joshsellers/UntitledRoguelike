@@ -771,11 +771,11 @@ void Game::initUI() {
     newGameButton->setSelectionId(0);
     _saveStartMenu->addElement(newGameButton);
 
-    std::shared_ptr<UIButton> loadGameButton = std::shared_ptr<UIButton>(new UIButton(
+    _loadGameButton = std::shared_ptr<UIButton>(new UIButton(
         50, 54, 9, 3, "continue run", _font, this, "loadgame", true
     ));
-    loadGameButton->setSelectionId(1);
-    _saveStartMenu->addElement(loadGameButton);
+    _loadGameButton->setSelectionId(1);
+    _saveStartMenu->addElement(_loadGameButton);
 
     std::shared_ptr<UIButton> unlocksMenu = std::shared_ptr<UIButton>(new UIButton(
         50, 60, 9, 3, "unlocks", _font, this, "progressmenu", true
@@ -799,7 +799,7 @@ void Game::initUI() {
     _saveStartMenu->defineSelectionGrid(
         {   
             {newGameButton->getSelectionId()},
-            {loadGameButton->getSelectionId()},
+            {_loadGameButton->getSelectionId()},
             {unlocksMenu->getSelectionId()},
             {back_saveStart->getSelectionId()},
             {resetSlotButton->getSelectionId()}
@@ -2055,6 +2055,23 @@ void Game::buttonPressed(std::string buttonCode) {
 
         _saveSelectionMenu->hide();
         _saveStartMenu->show();
+
+        const auto& availableSaves = SaveManager::getAvailableSaveFiles();
+        bool foundSelectedSave = false;
+        for (const auto& fileName : availableSaves) {
+            if (fileName == std::to_string(SELECTED_SAVE_FILE) + ".save") {
+                foundSelectedSave = true;
+                break;
+            }
+        }
+
+        if (!foundSelectedSave) {
+            _loadGameButton->setAppearanceConfigs(UNAVAILABLE_BUTTON_CONFIG, UNAVAILABLE_BUTTON_HOVER_CONFIG, UNAVAILABLE_BUTTON_CLICKED_CONFIG);
+            _loadGameButton->setTextColor(0x787878FF);
+        } else {
+            _loadGameButton->setAppearanceConfigs(BUTTON_CONFIG, BUTTON_HOVER_CONFIG, BUTTON_CLICKED_CONFIG);
+            _loadGameButton->setTextColor(0xFFFFFFFF);
+        }
     } else if (buttonCode == "back_savestart") {
         StatManager::resetOverallStats();
         ConditionalUnlockManager::softResetUnlocks();

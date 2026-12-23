@@ -131,6 +131,8 @@ private:
 
 	std::shared_ptr<UIButton> _hardModeToggleButton;
 
+	std::shared_ptr<UIButton> _loadGameButton;
+
 	std::shared_ptr<UITextField> _worldNameField;
 	std::shared_ptr<UITextField> _seedField;
 	std::shared_ptr<UITextField> _steamNameField;

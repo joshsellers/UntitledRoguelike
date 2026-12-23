@@ -210,6 +210,10 @@ void UIElement::setCharacterSize(float size) {
     _text.setCharacterSize(getRelativeWidth(size));
 }
 
+void UIElement::setTextColor(sf::Uint32 color) {
+    _text.setColor(sf::Color(color));
+}
+
 void UIElement::setAppearance(UIAppearanceConfig appearance, bool recenter) {
     _appearance = appearance;
     if (recenter) {
