@@ -30,10 +30,14 @@ public:
 
     static std::shared_ptr<sf::Texture> getUISpriteSheet();
 
+    static sf::RenderTexture* getUISurface();
+
 private:
     std::vector<std::shared_ptr<UIMenu>> _menus;
 
     static inline std::shared_ptr<sf::Texture> _spriteSheet = std::shared_ptr<sf::Texture>(new sf::Texture());
+
+    static inline sf::RenderTexture* _uiSurface = nullptr;
 };
 
 #endif

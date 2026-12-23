@@ -395,6 +395,18 @@ const Ability Ability::REVIVE_SANDWICH(26, "Revive Sandwich",
     [](Player* player, Ability* ability, sf::RenderTexture& surface) {}
 );
 
+const Ability Ability::CLUB_CARD(27, "Club Card",
+    { {"chance", 0.0f} },
+    [](Player* player, Ability* ability) {},
+    [](Player* player, Ability* ability, sf::RenderTexture& surface) {}
+);
+
+const Ability Ability::LUCK(28, "Luck",
+    { {"chance", 0.0f} },
+    [](Player* player, Ability* ability) {},
+    [](Player* player, Ability* ability, sf::RenderTexture& surface) {}
+);
+
 std::vector<Ability*> Ability::ABILITIES;
 
 Ability::Ability(const unsigned int id, const std::string name, std::map<std::string, float> parameters,

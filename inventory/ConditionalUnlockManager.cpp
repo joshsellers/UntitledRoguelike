@@ -50,7 +50,9 @@ std::map<std::string, UnlockProgressTracker> ConditionalUnlockManager::_unlockPr
     {"Dice Powder", 2},
     {"Reset Button", 1},
     {"Totem of Rolling", 1},
-    {"Defibrillator Sandwich", 1}
+    {"Defibrillator Sandwich", 1},
+    {"Club Card", 1},
+    {"Lucky Clover", 1}
 };
 
 const bool ConditionalUnlockManager::isUnlocked(std::string itemName) {

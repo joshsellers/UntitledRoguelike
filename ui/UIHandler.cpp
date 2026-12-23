@@ -15,6 +15,8 @@ void UIHandler::update() {
 }
 
 void UIHandler::draw(sf::RenderTexture& surface) {
+    if (_uiSurface == nullptr) _uiSurface = &surface;
+
     for (auto& menu : _menus) {
         if (menu->isActive()) menu->draw(surface);
     }
@@ -85,4 +87,8 @@ void UIHandler::textEntered(sf::Uint32 character) {
 
 std::shared_ptr<sf::Texture> UIHandler::getUISpriteSheet() {
     return _spriteSheet;
+}
+
+sf::RenderTexture* UIHandler::getUISurface() {
+    return _uiSurface;
 }

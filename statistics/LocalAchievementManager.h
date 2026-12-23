@@ -72,7 +72,10 @@ private:
         "Princeton the Penguin but harder",
         "The Developer",
         "The Developer but harder",
-        "Cyclops Hunter"
+        "Cyclops Hunter",
+        "High Roller",
+        "Cleaned Out",
+        "Lucky"
     };
 };
 

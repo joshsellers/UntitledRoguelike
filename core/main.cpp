@@ -341,11 +341,10 @@ int main() {
         mainSurface.setView(camera);
 
         mainSurface.clear();
+        uiSurface.clear(sf::Color::Transparent);
         game->draw(mainSurface);
 
         mainSurface.display();
-
-        uiSurface.clear(sf::Color::Transparent);
         game->drawUI(uiSurface);
         uiSurface.display();
 

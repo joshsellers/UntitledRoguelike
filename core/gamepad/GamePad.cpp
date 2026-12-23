@@ -127,6 +127,10 @@ void GamePad::addListener(std::shared_ptr<GamePadListener> listener) {
     _listeners.push_back(listener);
 }
 
+void GamePad::removeListener(GamePadListener* listener) {
+    _listeners.erase(std::remove_if(_listeners.begin(), _listeners.end(), [listener](std::shared_ptr<GamePadListener> listener0) {return listener == listener0.get(); }));
+}
+
 void GamePad::runVibration(int vibrationAmount, long long time) {
     XINPUT_VIBRATION vibration;
     ZeroMemory(&vibration, sizeof(XINPUT_VIBRATION));

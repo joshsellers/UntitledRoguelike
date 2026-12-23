@@ -1251,20 +1251,6 @@ void Game::update() {
             if (Tutorial::getCurrentStep() < TUTORIAL_STEP::CLEAR_WAVE_1) _world._cooldownStartTime = currentTimeMillis() + 500LL;
         }
 
-        constexpr long long withdrawInterval = 75LL;
-        constexpr long long interactHoldTime = 500LL;
-        if (_world.playerIsInShop() && !_interactReleased && currentTimeMillis() - _lastWithdrawTime >= withdrawInterval && currentTimeMillis() - _interactPressTime >= interactHoldTime) {
-            for (auto& entity : _world.getEntities()) {
-                if (entity->isActive() && entity->getEntityType() == "shopatm") {
-                    if (_player->getHitBox().intersects(entity->getHitBox())) {
-                        atmWithdraw();
-                        _lastWithdrawTime = currentTimeMillis();
-                        break;
-                    }
-                }
-            }
-        }
-
         if (_world.playerIsInShop() && !_shopKeep->isActive() && _shopMenu->isActive()) toggleShopMenu();
         if (!EndGameSequence::isActive()) _world.update();
 
@@ -2165,11 +2151,6 @@ void Game::keyPressed(sf::Keyboard::Key& key) {
 
     _ui->keyPressed(key);
     _player->keyPressed(key);
-
-    if (_interactReleased && key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactPressTime = currentTimeMillis();
-        _interactReleased = false;
-    }
 }
 
 void Game::keyReleased(sf::Keyboard::Key& key) {
@@ -2223,7 +2204,6 @@ void Game::keyReleased(sf::Keyboard::Key& key) {
     if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::TOGGLE_PAUSE)) togglePauseMenu();
     else if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::TOGGLE_INVENTORY)) toggleInventoryMenu();
     else if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactReleased = true;
         toggleShopMenu();
     } else if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::RELOAD)) {
         changeMagMeterColor();
@@ -2252,11 +2232,6 @@ void Game::mouseWheelScrolled(sf::Event::MouseWheelScrollEvent mouseWheelScroll)
 
 void Game::controllerButtonPressed(GAMEPAD_BUTTON button) {
     if (EndGameSequence::isActive()) return;
-
-    if (_interactReleased && button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactPressTime = currentTimeMillis();
-        _interactReleased = false;
-    }
 }
 
 void Game::controllerButtonReleased(GAMEPAD_BUTTON button) {
@@ -2276,7 +2251,6 @@ void Game::controllerButtonReleased(GAMEPAD_BUTTON button) {
     } else if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::TOGGLE_INVENTORY)) {
         toggleInventoryMenu();
     } else if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactReleased = true;
         toggleShopMenu();
     } else if (button == GAMEPAD_BUTTON::LEFT_STICK || button == GAMEPAD_BUTTON::RIGHT_STICK) {
         if (_virtualKeyboardMenu_lower->isActive()) {
@@ -2376,28 +2350,12 @@ void Game::toggleShopMenu() {
                     if (!GamePad::isConnected()) MessageManager::displayMessage(controlsMsg, 5, NORMAL, "NONE");
                     break;
                 }
-            } else if (entity->isActive() && entity->getEntityType() == "shopatm") {
-                if (_player->getHitBox().intersects(entity->getHitBox())) {
-                    atmWithdraw();
-                    break;
-                }
             }
         }
     } else if (_shopMenu->isActive()) {
         _shopMenu->hide();
         if (miniMapIsShrunk() && _player->getInventory().hasItem(Item::getIdFromName("Map"))) toggleMiniMapMenu();
     } else if (!_shopMenu->isActive() && _inventoryMenu->isActive()) {
-        if (_world.playerIsInShop()) {
-            for (auto& entity : _world.getEntities()) {
-                if (entity->isActive() && entity->getEntityType() == "shopatm") {
-                    if (_player->getHitBox().intersects(entity->getHitBox())) {
-                        atmWithdraw();
-                        return;
-                    }
-                }
-            }
-        }
-
         toggleInventoryMenu();
     }
 
@@ -2409,14 +2367,6 @@ void Game::interruptPause() {
         if (_inventoryMenu->isActive()) toggleInventoryMenu();
         if (_shopMenu->isActive()) toggleShopMenu();
         togglePauseMenu();
-    }
-}
-
-void Game::atmWithdraw() const {
-    if ((unsigned int)StatManager::getOverallStat(ATM_AMOUNT) > 0) {
-        StatManager::setOverallStat(ATM_AMOUNT, (unsigned int)StatManager::getOverallStat(ATM_AMOUNT) - 1);
-        _player->getInventory().addItem(Item::PENNY.getId(), 1);
-        SoundManager::playSound("coinpickup");
     }
 }
 
