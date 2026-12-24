@@ -1422,6 +1422,47 @@ void Game::drawUI(sf::RenderTexture& surface) {
             surface.draw(controlsMenuBg);
         }
         _ui->draw(surface);
+
+        const long long deathBannerStartTime = 2000LL;
+        if (_player->_deathAnimStarted && currentTimeMillis() - _player->_deathStartTime >= deathBannerStartTime) {
+            sf::RectangleShape banner;
+            banner.setSize(UIElement::getRelativePos(100.f, 40.f));
+            banner.setPosition(0, UIElement::getRelativeHeight(50.f) - banner.getGlobalBounds().height / 2);
+
+            sf::Text label;
+            label.setString("you died :(");
+            label.setFont(_font);
+            label.setCharacterSize(UIElement::getRelativeWidth(8.f));
+            label.setOrigin(label.getLocalBounds().width / 2.f + label.getLocalBounds().left, label.getLocalBounds().height / 2.f + label.getLocalBounds().top);
+            label.setPosition(UIElement::getRelativePos(50.f, 50.f));
+            
+            constexpr long long deathAnimTime = 6000LL;
+            constexpr long long padding = 2000LL;
+            const float percentComplete = 
+                ((float)(currentTimeMillis() - (_player->_deathStartTime + deathBannerStartTime)) / (float)((deathAnimTime - deathBannerStartTime) - padding));
+            constexpr sf::Uint32 maxAlpha = 0xBB;
+            const sf::Uint32 alpha = percentComplete >= 1.0f ? maxAlpha : maxAlpha * percentComplete;
+
+            const sf::Uint32 bannerRGB = 0x00000000 + alpha;
+            banner.setFillColor(sf::Color(bannerRGB));
+            
+            const sf::Uint32 labelRGB = 0xFF000000 + alpha;
+            label.setFillColor(sf::Color(labelRGB));
+
+            surface.draw(banner);
+            surface.draw(label);
+
+            if (AbilityManager::playerHasAbility(Ability::REVIVE_SANDWICH.getId())) {
+                const float extraLives = AbilityManager::getParameter(Ability::REVIVE_SANDWICH.getId(), "extra lives");
+                if (extraLives > 0.f) {
+                    label.setString("oh wait you have " + std::to_string((int)extraLives) + " extra " + (extraLives != 1.f ? "lives" : "life") + " left");
+                    label.setCharacterSize(UIElement::getRelativeWidth(3.f));
+                    label.setOrigin(label.getLocalBounds().width / 2.f + label.getLocalBounds().left, label.getLocalBounds().height / 2.f + label.getLocalBounds().top);
+                    label.setPosition(UIElement::getRelativePos(50.f, 57.5f));
+                    surface.draw(label);
+                }
+            }
+        }
     }
 
     if (_showDebug) {

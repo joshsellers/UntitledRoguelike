@@ -222,7 +222,7 @@ void Player::update() {
 
         blink();
     } else {
-        constexpr long long deathAnimTime = 3000LL;
+        constexpr long long deathAnimTime = 6000LL;
         if (currentTimeMillis() - _deathStartTime >= deathAnimTime) {
             completeDeath();
         }
