@@ -1235,7 +1235,7 @@ void Game::update() {
     if (!_world.playerIsInShop() && _shopMenu->isActive()) toggleShopMenu();
 
     _ui->update();
-    if (!_isPaused && _gameStarted) {
+    if (!_isPaused && _gameStarted && (Tutorial::isCompleted() || !_player->_deathAnimStarted)) {
         if (!Tutorial::isCompleted()) {
             Tutorial::completeStep(TUTORIAL_STEP::START);
 
@@ -1337,7 +1337,11 @@ void Game::update() {
             }
             MusicManager::setSituation(situation);
         }
+    } else if (!Tutorial::isCompleted() && _player->_deathAnimStarted) {
+        _player->update();
+        if (!_player->_deathAnimStarted) onPlayerDeath();
     }
+
     _camera->setCenter(
         _player->getSprite().getPosition().x + (float)PLAYER_WIDTH / 2.f, 
         _player->getSprite().getPosition().y + (_player->isSwimming() && !_player->isInBoat() && _isPaused ? 0.f : (float)PLAYER_HEIGHT / 2.f)
