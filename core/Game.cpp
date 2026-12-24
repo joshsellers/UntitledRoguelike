@@ -29,6 +29,7 @@
 #include "../ui/UIControlsDisplay.h"
 #include "../inventory/RecentItemUnlockTracker.h"
 #include "FinalBossEffectManager.h"
+#include "../ui/UIStatsDisplay.h"
 
 Game::Game(sf::View* camera, sf::RenderWindow* window) : 
     _player(std::shared_ptr<Player>(new Player(sf::Vector2f(0, 0), window, _isPaused))), _world(World(_player, _showDebug)) {
@@ -1130,12 +1131,19 @@ void Game::initUI() {
     _currentSaveStatsLabel = std::shared_ptr<UILabel>(new UILabel(
         "", 15.f, 10.f, 1.25f, _font
     ));
-    _statsMenu_pauseMenu->addElement(_currentSaveStatsLabel);
+    //_statsMenu_pauseMenu->addElement(_currentSaveStatsLabel);
 
     _overallStatsLabel_pauseMenu = std::shared_ptr<UILabel>(new UILabel(
         "", 45.f, 10.f, 1.25f, _font
     ));
-    _statsMenu_pauseMenu->addElement(_overallStatsLabel_pauseMenu);
+    //_statsMenu_pauseMenu->addElement(_overallStatsLabel_pauseMenu);
+
+    constexpr float statsSeparation = 16.f;
+    std::shared_ptr<UIStatsDisplay> localStatsDisp = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f - statsSeparation, 11.f, _font, false, true));
+    _statsMenu_pauseMenu->addElement(localStatsDisp);
+
+    std::shared_ptr<UIStatsDisplay> overallStatsDisp = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f + statsSeparation, 11.f, _font, true, true));
+    _statsMenu_pauseMenu->addElement(overallStatsDisp);
 
     std::shared_ptr<UIButton> back_stats_pauseButton = std::shared_ptr<UIButton>(new UIButton(
         5.f, 5.f, 9.f, 3.f, "back", _font, this, "back_stats_pause"
@@ -1156,7 +1164,10 @@ void Game::initUI() {
     _overallStatsLabel_mainMenu = std::shared_ptr<UILabel>(new UILabel(
         "", 30.f, 10.f, 1.25f, _font
     ));
-    _statsMenu_mainMenu->addElement(_overallStatsLabel_mainMenu);
+    //_statsMenu_mainMenu->addElement(_overallStatsLabel_mainMenu);
+
+    std::shared_ptr<UIStatsDisplay> statsDisp_main = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f, 11.f, _font, true));
+    _statsMenu_mainMenu->addElement(statsDisp_main);
 
     std::shared_ptr<UIButton> back_stats_mainButton = std::shared_ptr<UIButton>(new UIButton(
         5.f, 5.f, 9.f, 3.f, "back", _font, this, "back_stats_main"
@@ -1192,18 +1203,23 @@ void Game::initUI() {
     ));
     _deathMenu->addElement(youDiedLabel);
 
-    _waveReachedLabel = std::shared_ptr<UILabel>(new UILabel(
-        "you made it to wave ", 49.5f, 9.f, 1.25f, _font
-    ));
-    _deathMenu->addElement(_waveReachedLabel);
-
     _statsLabel_deathMenu = std::shared_ptr<UILabel>(new UILabel(
         "", 36.f, 18.f, 1.f, _font
     ));
-    _deathMenu->addElement(_statsLabel_deathMenu);
+    //_deathMenu->addElement(_statsLabel_deathMenu);
+
+    std::shared_ptr<UIStatsDisplay> statsDisp_death = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f, 13.f, _font, false));
+    statsDisp_death->setBannerText("you died :(");
+    _deathMenu->addElement(statsDisp_death);
+
+    _waveReachedLabel = std::shared_ptr<UILabel>(new UILabel(
+        "you made it to wave ", 49.5f, 9.f, 1.25f, _font
+    ));
+    _waveReachedLabel->setTextColor(0x81613DFF);
+    _deathMenu->addElement(_waveReachedLabel);
 
     std::shared_ptr<UIButton> mainMenuButton_deathMenu = std::shared_ptr<UIButton>(new UIButton(
-        45.f, 87.f, 9.f, 3.f, "main menu", _font, this, "death_mm"
+        5.f, 5.f, 9.f, 3.f, "main menu", _font, this, "death_mm"
     ));
     mainMenuButton_deathMenu->setSelectionId(0);
     _deathMenu->addElement(mainMenuButton_deathMenu);
@@ -1386,15 +1402,6 @@ void Game::drawUI(sf::RenderTexture& surface) {
         surface.draw(startMenuBg);
 
         if (!_deathMenu->isActive()) _titleScreenBackground->render(surface, ShaderManager::getShader("waves_frag"));
-        else {
-            sf::RectangleShape deathStatsBg;
-            deathStatsBg.setFillColor(sf::Color(0x333337FF));
-            deathStatsBg.setOutlineColor(sf::Color(0x3C3C40FF));
-            deathStatsBg.setOutlineThickness(UIElement::getRelativeWidth(1.f));
-            deathStatsBg.setPosition(UIElement::getRelativePos(34.f, 16.f));
-            deathStatsBg.setSize(UIElement::getRelativePos(32.f, 65.f));
-            surface.draw(deathStatsBg);
-        }
 
         if (_gameLoading) {
             std::string elipsesString = "";

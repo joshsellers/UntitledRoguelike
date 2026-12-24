@@ -56,8 +56,7 @@ inline std::map<STATISTIC, std::string> STAT_NAMES = {
 inline std::vector<STATISTIC> HIDDEN_STATS = {
     SHOPS_BLOWN_UP,
     WAVES_WITHOUT_DAMAGE,
-    TOOK_DAMAGE_THIS_WAVE,
-    PENNIES_SPENT
+    TOOK_DAMAGE_THIS_WAVE
 };
 
 #endif
