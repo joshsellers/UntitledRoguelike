@@ -577,6 +577,8 @@ int& Entity::getMaxHitPointsRef() {
 }
 
 void Entity::takeDamage(int damage, bool crit) {
+    if (_isEnemy && getWorld()->getPlayer()->isDying()) return;
+
     if (getEntityType() != "player" && getEntityType() != "shopext" && getEntityType() != "shopint" && getEntityType() != "barberext" && getEntityType() != "barberint" 
         && getEntityType() != "shopkeep") {
         if (DAMAGE_PARTICLES_ENABLED && !(getSaveId() == DEV_BOSS && getHitPoints() <= 0)) {

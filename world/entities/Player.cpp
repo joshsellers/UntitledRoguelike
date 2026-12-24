@@ -777,6 +777,10 @@ void Player::emptyMagazine() {
     _magContentsPercentage = 0;
 }
 
+bool Player::isDying() const {
+    return _deathAnimStarted;
+}
+
 void Player::knockBack(float amt, MOVING_DIRECTION dir) {
     if ((isDodging() && isMoving()) || _deathAnimStarted) return;
 

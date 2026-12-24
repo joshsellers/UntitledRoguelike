@@ -62,6 +62,8 @@ public:
     void decrementMagazine();
     void emptyMagazine();
 
+    bool isDying() const;
+
     virtual void loadSprite(std::shared_ptr<sf::Texture> spriteSheet);
 
     bool freeMove = false;
