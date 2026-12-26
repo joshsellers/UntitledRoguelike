@@ -1064,6 +1064,9 @@ private:
                 case DEV_BOSS:
                     entity = std::shared_ptr<DevBoss>(new DevBoss(pos));
                     break;
+                case EMBER_FLY:
+                    entity = std::shared_ptr<EmberFly>(new EmberFly(pos));
+                    break;
             }
 
             if (entityLoadedSuccessfully) {

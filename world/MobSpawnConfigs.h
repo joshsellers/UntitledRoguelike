@@ -129,7 +129,9 @@ const BiomeMobSpawnData ENEMY_SPAWN_DATA[13] = {
         MobSpawnData(MOB_TYPE::BLINKER, BLINKER_CHANCE, 5, 6, BLINKER_WAVE)
     }),
 
-    BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {}),
+    BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {
+        MobSpawnData(MOB_TYPE::EMBER_FLY, 10, 10, 30, 0)
+    }),
     BiomeMobSpawnData(TERRAIN_TYPE::LAVA, {}),
     BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {}),
     BiomeMobSpawnData(TERRAIN_TYPE::WARM_MOUNTAIN_HIGH, {})

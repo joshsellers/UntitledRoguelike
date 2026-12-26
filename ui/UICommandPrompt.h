@@ -68,6 +68,7 @@
 #include "../world/entities/DevBoss.h"
 #include "../mod/Interpreter.h"
 #include "../mod/ScriptExtensions.h"
+#include "../world/entities/EmberFly.h"
 
 const bool LOCK_CMD_PROMPT = !DEBUG_MODE;
 constexpr const char UNLOCK_HASH[11] = "2636727673";
@@ -380,6 +381,8 @@ private:
                             entity = std::shared_ptr<HypnoPenguin>(new HypnoPenguin(pos));
                         } else if (entityName == "devboss") {
                             entity = std::shared_ptr<DevBoss>(new DevBoss(pos));
+                        } else if (entityName == "emberfly") {
+                            entity = std::shared_ptr<EmberFly>(new EmberFly(pos));
                         } else {
                             return entityName + " is not a valid entity name";
                         }

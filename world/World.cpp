@@ -79,6 +79,7 @@
 #include "entities/CharredTree.h"
 #include "entities/ShopCasino.h"
 #include "entities/Geyser.h"
+#include "entities/EmberFly.h"
 
 World::World(std::shared_ptr<Player> player, bool& showDebug) : _showDebug(showDebug) {
     _player = player;
@@ -444,6 +445,9 @@ void World::spawnEnemies() {
                                 break;
                             case MOB_TYPE::FUNGUS_MAN:
                                 mob = std::shared_ptr<FungusMan>(new FungusMan(sf::Vector2f(xi, yi)));
+                                break;
+                            case MOB_TYPE::EMBER_FLY:
+                                mob = std::shared_ptr<EmberFly>(new EmberFly(sf::Vector2f(xi, yi)));
                                 break;
                             default:
                                 return;
