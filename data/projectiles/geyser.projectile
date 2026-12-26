@@ -1,0 +1,8 @@
+#!SIG2481979678
+itemName = "_PROJECTILE_GEYSER"
+velocity = 5.0
+lifeTime = 1750
+hitBox = 5, 4, 8, 8
+rotate = true
+allowPlayerProjectileEffects = false
+onlyHitEnemies = false

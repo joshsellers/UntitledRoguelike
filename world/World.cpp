@@ -78,6 +78,7 @@
 #include "entities/DevBoss.h"
 #include "entities/CharredTree.h"
 #include "entities/ShopCasino.h"
+#include "entities/Geyser.h"
 
 World::World(std::shared_ptr<Player> player, bool& showDebug) : _showDebug(showDebug) {
     _player = player;
@@ -874,6 +875,7 @@ void World::generateChunkScatters(Chunk& chunk) {
     constexpr int smallShroomSpawnRate = 40;
     constexpr int largeShroomSpawnRate = 850;
     constexpr int cTreeSpawnRate = 875;
+    constexpr int geyserSpawnRate = 2000;
 
     bool spawnedShopThisChunk = false;
     bool spawnedAltarThisChunk = false;
@@ -960,6 +962,13 @@ void World::generateChunkScatters(Chunk& chunk) {
                     std::shared_ptr<CharredTree> cTree = std::shared_ptr<CharredTree>(new CharredTree(sf::Vector2f(x, y), _spriteSheet));
                     cTree->setWorld(this);
                     _scatterBuffer.push_back(cTree);
+                }
+
+                boost::random::uniform_int_distribution<> geyserDist(0, geyserSpawnRate);
+                if (geyserDist(gen) == 0 && !isPropDestroyedAt(sf::Vector2f(x, y))) {
+                    std::shared_ptr<Geyser> geyser = std::shared_ptr<Geyser>(new Geyser(sf::Vector2f(x, y), _spriteSheet));
+                    geyser->setWorld(this);
+                    _scatterBuffer.push_back(geyser);
                 }
             } else if (terrainType == TERRAIN_TYPE::SAVANNA) {
                 boost::random::uniform_int_distribution<> smallTreeDist(0, smallSavannaTreeSpawnRate);
