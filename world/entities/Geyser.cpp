@@ -28,6 +28,9 @@ void Geyser::update() {
         if (randomChance(spewChance)) _isSpewing = true;
         else _lastSpewTime = currentTimeMillis();
     } else if (_isSpewing && !_isFiring && _animXOffset < 6) {
+        constexpr int ticksPerFrame = 10;
+        constexpr int frameCount = 7;
+        _animXOffset = ((_animCounter / ticksPerFrame) % frameCount);
         _animCounter++;
     } else if (_isSpewing) {
         _isSpewing = false;
@@ -62,9 +65,6 @@ void Geyser::update() {
 void Geyser::draw(sf::RenderTexture& surface) {
     if (_isSpewing && !_isFiring) {
         const sf::Vector2i textureCoords(115 << SPRITE_SHEET_SHIFT, 13 << SPRITE_SHEET_SHIFT);
-        constexpr int ticksPerFrame = 10;
-        constexpr int frameCount = 7;
-        _animXOffset = ((_animCounter / ticksPerFrame) % frameCount);
 
         _sprite.setTextureRect(sf::IntRect(
             textureCoords.x + _animXOffset * TILE_SIZE * 3,
