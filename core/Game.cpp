@@ -1660,6 +1660,14 @@ void Game::buttonPressed(std::string buttonCode) {
             _player->getInventory().addItem(Item::getIdFromName("Map"), 1);
         }
 
+        if (LocalAchievementManager::isUnlocked(ACHIEVEMENT::BUSINESSPERSON)) {
+            const float penniesLooted = StatManager::getOverallStat(PENNIES_COLLECTED);
+            const unsigned int magnets = (2 * std::pow(penniesLooted, 2)) / 2000000000;
+            MessageManager::displayMessage("Player starting with " + std::to_string(std::min(magnets, 12u)) + " magnets for stat of " + std::to_string(penniesLooted), 2, DEBUG);
+
+            if (magnets > 0) _player->_coinMagnetCount = std::min(magnets, 12u);
+        }
+
         startLoading();
         if (!Tutorial::isCompleted()) {
             std::string msg;
