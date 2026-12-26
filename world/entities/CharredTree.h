@@ -3,7 +3,7 @@
 
 #include "Entity.h"
 
-constexpr int CTREE_SPRITE_POS_X = 35;
+constexpr int CTREE_SPRITE_POS_X = 32;
 constexpr int CTREE_SPRITE_POS_Y = 6;
 
 class CharredTree : public Entity {

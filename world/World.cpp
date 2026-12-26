@@ -873,7 +873,7 @@ void World::generateChunkScatters(Chunk& chunk) {
     constexpr int forestSmallTreeSpawnRate = 20;
     constexpr int smallShroomSpawnRate = 40;
     constexpr int largeShroomSpawnRate = 850;
-    constexpr int cTreeSpawnRate = 187;
+    constexpr int cTreeSpawnRate = 875;
 
     bool spawnedShopThisChunk = false;
     bool spawnedAltarThisChunk = false;
