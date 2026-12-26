@@ -7,7 +7,7 @@
 #include "../../inventory/abilities/Ability.h"
 
 DroppedItem::DroppedItem(sf::Vector2f pos, float originOffset, unsigned int itemId, unsigned int amount, sf::IntRect textureRect, bool droppedByPlayer) :
-    _itemId(itemId), _amount(amount), _textureRect(textureRect), _minY(pos.y - _hoverDist), _originalY(pos.y),
+    _itemId(itemId), _amount(amount), _textureRect(textureRect), _minY(pos.y - _hoverDist), _originalY(pos.y), _droppedByPlayer(droppedByPlayer),
     Entity(DROPPED_ITEM, pos, 1, textureRect.width, textureRect.height, false) {
 
     _pos.y = _originalY - originOffset;
@@ -35,7 +35,7 @@ void DroppedItem::update() {
             _world->getPlayer()->getInventory().addItem(_itemId, _amount);
             if (_itemId == Item::PENNY.getId()) {
                 SoundManager::playSound("coinpickup");
-                StatManager::increaseStat(PENNIES_COLLECTED, _amount);
+                if (!_droppedByPlayer) StatManager::increaseStat(PENNIES_COLLECTED, _amount);
             }
             _isActive = false;
 

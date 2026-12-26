@@ -29,6 +29,7 @@
 #include "../ui/UIControlsDisplay.h"
 #include "../inventory/RecentItemUnlockTracker.h"
 #include "FinalBossEffectManager.h"
+#include "../ui/UIStatsDisplay.h"
 
 Game::Game(sf::View* camera, sf::RenderWindow* window) : 
     _player(std::shared_ptr<Player>(new Player(sf::Vector2f(0, 0), window, _isPaused))), _world(World(_player, _showDebug)) {
@@ -771,11 +772,11 @@ void Game::initUI() {
     newGameButton->setSelectionId(0);
     _saveStartMenu->addElement(newGameButton);
 
-    std::shared_ptr<UIButton> loadGameButton = std::shared_ptr<UIButton>(new UIButton(
+    _loadGameButton = std::shared_ptr<UIButton>(new UIButton(
         50, 54, 9, 3, "continue run", _font, this, "loadgame", true
     ));
-    loadGameButton->setSelectionId(1);
-    _saveStartMenu->addElement(loadGameButton);
+    _loadGameButton->setSelectionId(1);
+    _saveStartMenu->addElement(_loadGameButton);
 
     std::shared_ptr<UIButton> unlocksMenu = std::shared_ptr<UIButton>(new UIButton(
         50, 60, 9, 3, "unlocks", _font, this, "progressmenu", true
@@ -799,7 +800,7 @@ void Game::initUI() {
     _saveStartMenu->defineSelectionGrid(
         {   
             {newGameButton->getSelectionId()},
-            {loadGameButton->getSelectionId()},
+            {_loadGameButton->getSelectionId()},
             {unlocksMenu->getSelectionId()},
             {back_saveStart->getSelectionId()},
             {resetSlotButton->getSelectionId()}
@@ -1130,12 +1131,19 @@ void Game::initUI() {
     _currentSaveStatsLabel = std::shared_ptr<UILabel>(new UILabel(
         "", 15.f, 10.f, 1.25f, _font
     ));
-    _statsMenu_pauseMenu->addElement(_currentSaveStatsLabel);
+    //_statsMenu_pauseMenu->addElement(_currentSaveStatsLabel);
 
     _overallStatsLabel_pauseMenu = std::shared_ptr<UILabel>(new UILabel(
         "", 45.f, 10.f, 1.25f, _font
     ));
-    _statsMenu_pauseMenu->addElement(_overallStatsLabel_pauseMenu);
+    //_statsMenu_pauseMenu->addElement(_overallStatsLabel_pauseMenu);
+
+    constexpr float statsSeparation = 16.f;
+    std::shared_ptr<UIStatsDisplay> localStatsDisp = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f - statsSeparation, 11.f, _font, false, true));
+    _statsMenu_pauseMenu->addElement(localStatsDisp);
+
+    std::shared_ptr<UIStatsDisplay> overallStatsDisp = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f + statsSeparation, 11.f, _font, true, true));
+    _statsMenu_pauseMenu->addElement(overallStatsDisp);
 
     std::shared_ptr<UIButton> back_stats_pauseButton = std::shared_ptr<UIButton>(new UIButton(
         5.f, 5.f, 9.f, 3.f, "back", _font, this, "back_stats_pause"
@@ -1156,7 +1164,10 @@ void Game::initUI() {
     _overallStatsLabel_mainMenu = std::shared_ptr<UILabel>(new UILabel(
         "", 30.f, 10.f, 1.25f, _font
     ));
-    _statsMenu_mainMenu->addElement(_overallStatsLabel_mainMenu);
+    //_statsMenu_mainMenu->addElement(_overallStatsLabel_mainMenu);
+
+    std::shared_ptr<UIStatsDisplay> statsDisp_main = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f, 11.f, _font, true));
+    _statsMenu_mainMenu->addElement(statsDisp_main);
 
     std::shared_ptr<UIButton> back_stats_mainButton = std::shared_ptr<UIButton>(new UIButton(
         5.f, 5.f, 9.f, 3.f, "back", _font, this, "back_stats_main"
@@ -1192,18 +1203,23 @@ void Game::initUI() {
     ));
     _deathMenu->addElement(youDiedLabel);
 
-    _waveReachedLabel = std::shared_ptr<UILabel>(new UILabel(
-        "you made it to wave ", 49.5f, 9.f, 1.25f, _font
-    ));
-    _deathMenu->addElement(_waveReachedLabel);
-
     _statsLabel_deathMenu = std::shared_ptr<UILabel>(new UILabel(
         "", 36.f, 18.f, 1.f, _font
     ));
-    _deathMenu->addElement(_statsLabel_deathMenu);
+    //_deathMenu->addElement(_statsLabel_deathMenu);
+
+    std::shared_ptr<UIStatsDisplay> statsDisp_death = std::shared_ptr<UIStatsDisplay>(new UIStatsDisplay(39.f, 13.f, _font, false));
+    statsDisp_death->setBannerText("you died :(");
+    _deathMenu->addElement(statsDisp_death);
+
+    _waveReachedLabel = std::shared_ptr<UILabel>(new UILabel(
+        "you made it to wave ", 49.5f, 9.f, 1.25f, _font
+    ));
+    _waveReachedLabel->setTextColor(0x81613DFF);
+    _deathMenu->addElement(_waveReachedLabel);
 
     std::shared_ptr<UIButton> mainMenuButton_deathMenu = std::shared_ptr<UIButton>(new UIButton(
-        45.f, 87.f, 9.f, 3.f, "main menu", _font, this, "death_mm"
+        5.f, 5.f, 9.f, 3.f, "main menu", _font, this, "death_mm"
     ));
     mainMenuButton_deathMenu->setSelectionId(0);
     _deathMenu->addElement(mainMenuButton_deathMenu);
@@ -1235,7 +1251,7 @@ void Game::update() {
     if (!_world.playerIsInShop() && _shopMenu->isActive()) toggleShopMenu();
 
     _ui->update();
-    if (!_isPaused && _gameStarted) {
+    if (!_isPaused && _gameStarted && (Tutorial::isCompleted() || !_player->_deathAnimStarted)) {
         if (!Tutorial::isCompleted()) {
             Tutorial::completeStep(TUTORIAL_STEP::START);
 
@@ -1249,20 +1265,6 @@ void Game::update() {
             }
 
             if (Tutorial::getCurrentStep() < TUTORIAL_STEP::CLEAR_WAVE_1) _world._cooldownStartTime = currentTimeMillis() + 500LL;
-        }
-
-        constexpr long long withdrawInterval = 75LL;
-        constexpr long long interactHoldTime = 500LL;
-        if (_world.playerIsInShop() && !_interactReleased && currentTimeMillis() - _lastWithdrawTime >= withdrawInterval && currentTimeMillis() - _interactPressTime >= interactHoldTime) {
-            for (auto& entity : _world.getEntities()) {
-                if (entity->isActive() && entity->getEntityType() == "shopatm") {
-                    if (_player->getHitBox().intersects(entity->getHitBox())) {
-                        atmWithdraw();
-                        _lastWithdrawTime = currentTimeMillis();
-                        break;
-                    }
-                }
-            }
         }
 
         if (_world.playerIsInShop() && !_shopKeep->isActive() && _shopMenu->isActive()) toggleShopMenu();
@@ -1351,7 +1353,11 @@ void Game::update() {
             }
             MusicManager::setSituation(situation);
         }
+    } else if (!Tutorial::isCompleted() && _player->_deathAnimStarted) {
+        _player->update();
+        if (!_player->_deathAnimStarted) onPlayerDeath();
     }
+
     _camera->setCenter(
         _player->getSprite().getPosition().x + (float)PLAYER_WIDTH / 2.f, 
         _player->getSprite().getPosition().y + (_player->isSwimming() && !_player->isInBoat() && _isPaused ? 0.f : (float)PLAYER_HEIGHT / 2.f)
@@ -1396,15 +1402,6 @@ void Game::drawUI(sf::RenderTexture& surface) {
         surface.draw(startMenuBg);
 
         if (!_deathMenu->isActive()) _titleScreenBackground->render(surface, ShaderManager::getShader("waves_frag"));
-        else {
-            sf::RectangleShape deathStatsBg;
-            deathStatsBg.setFillColor(sf::Color(0x333337FF));
-            deathStatsBg.setOutlineColor(sf::Color(0x3C3C40FF));
-            deathStatsBg.setOutlineThickness(UIElement::getRelativeWidth(1.f));
-            deathStatsBg.setPosition(UIElement::getRelativePos(34.f, 16.f));
-            deathStatsBg.setSize(UIElement::getRelativePos(32.f, 65.f));
-            surface.draw(deathStatsBg);
-        }
 
         if (_gameLoading) {
             std::string elipsesString = "";
@@ -1436,6 +1433,47 @@ void Game::drawUI(sf::RenderTexture& surface) {
             surface.draw(controlsMenuBg);
         }
         _ui->draw(surface);
+
+        const long long deathBannerStartTime = 2000LL;
+        if (_player->_deathAnimStarted && currentTimeMillis() - _player->_deathStartTime >= deathBannerStartTime) {
+            sf::RectangleShape banner;
+            banner.setSize(UIElement::getRelativePos(100.f, 40.f));
+            banner.setPosition(0, UIElement::getRelativeHeight(50.f) - banner.getGlobalBounds().height / 2);
+
+            sf::Text label;
+            label.setString("you died :(");
+            label.setFont(_font);
+            label.setCharacterSize(UIElement::getRelativeWidth(8.f));
+            label.setOrigin(label.getLocalBounds().width / 2.f + label.getLocalBounds().left, label.getLocalBounds().height / 2.f + label.getLocalBounds().top);
+            label.setPosition(UIElement::getRelativePos(50.f, 50.f));
+            
+            constexpr long long deathAnimTime = 6000LL;
+            constexpr long long padding = 2000LL;
+            const float percentComplete = 
+                ((float)(currentTimeMillis() - (_player->_deathStartTime + deathBannerStartTime)) / (float)((deathAnimTime - deathBannerStartTime) - padding));
+            constexpr sf::Uint32 maxAlpha = 0xBB;
+            const sf::Uint32 alpha = percentComplete >= 1.0f ? maxAlpha : maxAlpha * percentComplete;
+
+            const sf::Uint32 bannerRGB = 0x00000000 + alpha;
+            banner.setFillColor(sf::Color(bannerRGB));
+            
+            const sf::Uint32 labelRGB = 0xFF000000 + alpha;
+            label.setFillColor(sf::Color(labelRGB));
+
+            surface.draw(banner);
+            surface.draw(label);
+
+            if (AbilityManager::playerHasAbility(Ability::REVIVE_SANDWICH.getId())) {
+                const float extraLives = AbilityManager::getParameter(Ability::REVIVE_SANDWICH.getId(), "extra lives");
+                if (extraLives > 0.f) {
+                    label.setString("oh wait you have " + std::to_string((int)extraLives) + " extra " + (extraLives != 1.f ? "lives" : "life") + " left");
+                    label.setCharacterSize(UIElement::getRelativeWidth(3.f));
+                    label.setOrigin(label.getLocalBounds().width / 2.f + label.getLocalBounds().left, label.getLocalBounds().height / 2.f + label.getLocalBounds().top);
+                    label.setPosition(UIElement::getRelativePos(50.f, 57.5f));
+                    surface.draw(label);
+                }
+            }
+        }
     }
 
     if (_showDebug) {
@@ -1527,7 +1565,24 @@ void Game::buttonPressed(std::string buttonCode) {
         enableGamepadInput(_newGameMenu);
         _saveStartMenu->hide();
         _newGameMenu->show();
-    } else if (buttonCode == "startnewgame") {
+    } else if (buttonCode == "startnewgame" || buttonCode == "startnewgame_conf") {
+        if (buttonCode == "startnewgame") {
+            bool foundSaveFile = false;
+            for (const std::string fileRaw : SaveManager::getAvailableSaveFiles()) {
+                const std::string file = splitString(fileRaw, ".")[0];
+                if (std::to_string(SELECTED_SAVE_FILE) == file) {
+                    foundSaveFile = true;
+                    break;
+                }
+            }
+
+            if (foundSaveFile) {
+                _newGameMenu->hide();
+                openConfirmationScreen("      You have a saved run for this slot.\nAre you sure you want to start a new run?\n      This will overwrite your saved run.", "startnewgame");
+                return;
+            }
+        }
+
         SaveManager::setCurrentSaveFileName(std::to_string(SELECTED_SAVE_FILE) + ".save");
 
         std::string seedText = _seedField->getText();
@@ -1605,6 +1660,14 @@ void Game::buttonPressed(std::string buttonCode) {
             _player->getInventory().addItem(Item::getIdFromName("Map"), 1);
         }
 
+        if (LocalAchievementManager::isUnlocked(ACHIEVEMENT::BUSINESSPERSON)) {
+            const float penniesLooted = StatManager::getOverallStat(PENNIES_COLLECTED);
+            const unsigned int magnets = (2 * std::pow(penniesLooted, 2)) / 2000000000;
+            MessageManager::displayMessage("Player starting with " + std::to_string(std::min(magnets, 12u)) + " magnets for stat of " + std::to_string(penniesLooted), 2, DEBUG);
+
+            if (magnets > 0) _player->_coinMagnetCount = std::min(magnets, 12u);
+        }
+
         startLoading();
         if (!Tutorial::isCompleted()) {
             std::string msg;
@@ -1620,6 +1683,9 @@ void Game::buttonPressed(std::string buttonCode) {
 
         _virtualKeyboardMenu_lower->hide();
         _virtualKeyboardMenu_upper->hide();
+
+        HARD_MODE_ENABLED = false;
+        _hardModeToggleButton->setLabelText(HARD_MODE_ENABLED ? "hard mode: on" : "hard mode: off");
     } else if (buttonCode == "mainmenu") {
         if (_gameStarted && _world.playerIsInShop() && !_exitConfirmed) {
             _pauseMenu->hide();
@@ -2049,6 +2115,23 @@ void Game::buttonPressed(std::string buttonCode) {
 
         _saveSelectionMenu->hide();
         _saveStartMenu->show();
+
+        const auto& availableSaves = SaveManager::getAvailableSaveFiles();
+        bool foundSelectedSave = false;
+        for (const auto& fileName : availableSaves) {
+            if (fileName == std::to_string(SELECTED_SAVE_FILE) + ".save") {
+                foundSelectedSave = true;
+                break;
+            }
+        }
+
+        if (!foundSelectedSave) {
+            _loadGameButton->setAppearanceConfigs(UNAVAILABLE_BUTTON_CONFIG, UNAVAILABLE_BUTTON_HOVER_CONFIG, UNAVAILABLE_BUTTON_CLICKED_CONFIG);
+            _loadGameButton->setTextColor(0x787878FF);
+        } else {
+            _loadGameButton->setAppearanceConfigs(BUTTON_CONFIG, BUTTON_HOVER_CONFIG, BUTTON_CLICKED_CONFIG);
+            _loadGameButton->setTextColor(0xFFFFFFFF);
+        }
     } else if (buttonCode == "back_savestart") {
         StatManager::resetOverallStats();
         ConditionalUnlockManager::softResetUnlocks();
@@ -2133,6 +2216,23 @@ void Game::buttonPressed(std::string buttonCode) {
                 ConditionalUnlockManager::hardResetUnlocks();
                 LocalAchievementManager::hardReset();
 
+                const auto& availableSaves = SaveManager::getAvailableSaveFiles();
+                bool foundSelectedSave = false;
+                for (const auto& fileName : availableSaves) {
+                    if (fileName == std::to_string(SELECTED_SAVE_FILE) + ".save") {
+                        foundSelectedSave = true;
+                        break;
+                    }
+                }
+
+                if (!foundSelectedSave) {
+                    _loadGameButton->setAppearanceConfigs(UNAVAILABLE_BUTTON_CONFIG, UNAVAILABLE_BUTTON_HOVER_CONFIG, UNAVAILABLE_BUTTON_CLICKED_CONFIG);
+                    _loadGameButton->setTextColor(0x787878FF);
+                } else {
+                    _loadGameButton->setAppearanceConfigs(BUTTON_CONFIG, BUTTON_HOVER_CONFIG, BUTTON_CLICKED_CONFIG);
+                    _loadGameButton->setTextColor(0xFFFFFFFF);
+                }
+
                 _saveStartMenu->show();
             } else {
                 _saveStartMenu->show();
@@ -2152,6 +2252,11 @@ void Game::buttonPressed(std::string buttonCode) {
             } else {
                 if (_isPaused) _pauseMenu->show();
             }
+        } else if (_confirmationCode == "startnewgame") {
+            if (confirmed) buttonPressed("startnewgame_conf");
+            else {
+                _newGameMenu->show();
+            }
         }
 
         _confirmationMenu->hide();
@@ -2165,14 +2270,11 @@ void Game::keyPressed(sf::Keyboard::Key& key) {
 
     _ui->keyPressed(key);
     _player->keyPressed(key);
-
-    if (_interactReleased && key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactPressTime = currentTimeMillis();
-        _interactReleased = false;
-    }
 }
 
 void Game::keyReleased(sf::Keyboard::Key& key) {
+    if (_player->_deathAnimStarted) return;
+
     if (EndGameSequence::isActive() && EndGameSequence::fadeComplete() && key != sf::Keyboard::Enter && key != sf::Keyboard::F3 && key != sf::Keyboard::F10 && !_commandMenu->isActive()) {
         EndGameSequence::end();
         return;
@@ -2223,7 +2325,6 @@ void Game::keyReleased(sf::Keyboard::Key& key) {
     if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::TOGGLE_PAUSE)) togglePauseMenu();
     else if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::TOGGLE_INVENTORY)) toggleInventoryMenu();
     else if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactReleased = true;
         toggleShopMenu();
     } else if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::RELOAD)) {
         changeMagMeterColor();
@@ -2252,14 +2353,11 @@ void Game::mouseWheelScrolled(sf::Event::MouseWheelScrollEvent mouseWheelScroll)
 
 void Game::controllerButtonPressed(GAMEPAD_BUTTON button) {
     if (EndGameSequence::isActive()) return;
-
-    if (_interactReleased && button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactPressTime = currentTimeMillis();
-        _interactReleased = false;
-    }
 }
 
 void Game::controllerButtonReleased(GAMEPAD_BUTTON button) {
+    if (_player->_deathAnimStarted) return;
+
     if (EndGameSequence::isActive() && EndGameSequence::fadeComplete()) {
         EndGameSequence::end();
         return;
@@ -2276,7 +2374,6 @@ void Game::controllerButtonReleased(GAMEPAD_BUTTON button) {
     } else if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::TOGGLE_INVENTORY)) {
         toggleInventoryMenu();
     } else if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::INTERACT)) {
-        _interactReleased = true;
         toggleShopMenu();
     } else if (button == GAMEPAD_BUTTON::LEFT_STICK || button == GAMEPAD_BUTTON::RIGHT_STICK) {
         if (_virtualKeyboardMenu_lower->isActive()) {
@@ -2376,28 +2473,12 @@ void Game::toggleShopMenu() {
                     if (!GamePad::isConnected()) MessageManager::displayMessage(controlsMsg, 5, NORMAL, "NONE");
                     break;
                 }
-            } else if (entity->isActive() && entity->getEntityType() == "shopatm") {
-                if (_player->getHitBox().intersects(entity->getHitBox())) {
-                    atmWithdraw();
-                    break;
-                }
             }
         }
     } else if (_shopMenu->isActive()) {
         _shopMenu->hide();
         if (miniMapIsShrunk() && _player->getInventory().hasItem(Item::getIdFromName("Map"))) toggleMiniMapMenu();
     } else if (!_shopMenu->isActive() && _inventoryMenu->isActive()) {
-        if (_world.playerIsInShop()) {
-            for (auto& entity : _world.getEntities()) {
-                if (entity->isActive() && entity->getEntityType() == "shopatm") {
-                    if (_player->getHitBox().intersects(entity->getHitBox())) {
-                        atmWithdraw();
-                        return;
-                    }
-                }
-            }
-        }
-
         toggleInventoryMenu();
     }
 
@@ -2409,14 +2490,6 @@ void Game::interruptPause() {
         if (_inventoryMenu->isActive()) toggleInventoryMenu();
         if (_shopMenu->isActive()) toggleShopMenu();
         togglePauseMenu();
-    }
-}
-
-void Game::atmWithdraw() const {
-    if ((unsigned int)StatManager::getOverallStat(ATM_AMOUNT) > 0) {
-        StatManager::setOverallStat(ATM_AMOUNT, (unsigned int)StatManager::getOverallStat(ATM_AMOUNT) - 1);
-        _player->getInventory().addItem(Item::PENNY.getId(), 1);
-        SoundManager::playSound("coinpickup");
     }
 }
 

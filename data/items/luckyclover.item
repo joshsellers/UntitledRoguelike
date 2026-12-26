@@ -1,0 +1,11 @@
+#!SIG4165012090
+id = 186
+name = "Lucky Clover"
+description = "You're feelin' lucky\n\nIncreases chance to win at a slot\nmachine by 4%"
+conditionalUnlock = true
+isBuyable = true
+rarityTier = 3
+value = 444
+isConsumable = true
+functionName = "useclover"
+textureRect = 26, 19, 1, 1

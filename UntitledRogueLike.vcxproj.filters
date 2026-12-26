@@ -639,6 +639,12 @@
     <ClCompile Include="world\entities\CharredTree.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="world\entities\ShopCasino.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\UIStatsDisplay.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\Game.h">
@@ -1182,6 +1188,11 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="world\entities\CharredTree.h">
+      <Filter>Header Files</Filter>
+    <ClInclude Include="world\entities\ShopCasino.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ui\UIStatsDisplay.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

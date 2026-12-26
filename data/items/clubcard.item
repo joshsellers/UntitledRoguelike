@@ -1,0 +1,11 @@
+#!SIG2668023096
+id = 185
+name = "Club Card"
+description = "Increases slot machine spawn chance by 5%"
+conditionalUnlock = true
+isBuyable = true
+value = 325
+rarityTier = 2
+isConsumable = true
+functionName = "useclubcard"
+textureRect = 27, 19, 1, 1

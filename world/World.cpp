@@ -77,6 +77,7 @@
 #include "../core/FinalBossEffectManager.h"
 #include "entities/DevBoss.h"
 #include "entities/CharredTree.h"
+#include "entities/ShopCasino.h"
 
 World::World(std::shared_ptr<Player> player, bool& showDebug) : _showDebug(showDebug) {
     _player = player;
@@ -147,7 +148,7 @@ void World::update() {
 
         updateEntities();
         ProjectilePoolManager::update();
-        AbilityManager::updateAbilities(_player.get());
+        if (_player->getHitPoints() > 0) AbilityManager::updateAbilities(_player.get());
 
         removeInactiveEntitiesFromSubgroups();
 
@@ -174,7 +175,8 @@ void World::update() {
                 || entity->getEntityType() == "barberchair"
                 || entity->getEntityType() == "shopatm"
                 || entity->getEntityType() == "shopshelf"
-                || entity->getEntityType() == "droppeditem") entity->update();
+                || entity->getEntityType() == "droppeditem"
+                || entity->getEntityType() == "shopcasino") entity->update();
         }
     }
 }
@@ -213,6 +215,7 @@ void World::draw(sf::RenderTexture& surface) {
                 || entity->getEntityType() == "barber"
                 || entity->getEntityType() == "shopatm"
                 || entity->getEntityType() == "shopshelf"
+                || entity->getEntityType() == "shopcasino"
                 || (
                     entity->getEntityType() == "droppeditem" && entity->isActive() && entity->spawnedInShop()
                     && entity->getSprite().getGlobalBounds().intersects(sf::FloatRect(_shopIntPos.x, _shopIntPos.y, SHOP_INTERIOR_WIDTH, SHOP_INTERIOR_HEIGHT))
@@ -258,7 +261,7 @@ void World::draw(sf::RenderTexture& surface) {
 
     if (!playerIsInShop()) {
         ProjectilePoolManager::draw(surface);
-        AbilityManager::drawAbilities(_player.get(), surface);
+        if (_player->getHitPoints() > 0) AbilityManager::drawAbilities(_player.get(), surface);
     }
 
     /*if (_showDebug) {
@@ -1656,6 +1659,13 @@ void World::enterBuilding(std::string buildingID, sf::Vector2f buildingPos, bool
             atmChance += AbilityManager::getParameter(Ability::DEBIT_CARD.getId(), "chance");
         }
 
+        float casinoChance = LocalAchievementManager::isUnlocked(HIGH_ROLLER) ? 0.1f : 0.f;
+        if (AbilityManager::playerHasAbility(Ability::CLUB_CARD.getId())) {
+            casinoChance += AbilityManager::getParameter(Ability::CLUB_CARD.getId(), "chance");
+        }
+
+        if (atmChance >= 1.f && casinoChance >= 1.f) atmChance = 0.5f;
+
         const sf::Vector2f shopkeepPos = _shopKeep->getPosition();
         const unsigned int seed = shopkeepPos.x + shopkeepPos.y * (shopkeepPos.x - shopkeepPos.y);
         srand(seed);
@@ -1663,6 +1673,12 @@ void World::enterBuilding(std::string buildingID, sf::Vector2f buildingPos, bool
             std::shared_ptr<ShopATM> shopAtm = std::shared_ptr<ShopATM>(new ShopATM(sf::Vector2f(buildingPos.x + 96 - TILE_SIZE + 3, buildingPos.y), getSpriteSheet()));
             shopAtm->setWorld(this);
             addEntity(shopAtm);
+            GamePad::addListener(shopAtm);
+        } else if (randomChance(casinoChance)) {
+            std::shared_ptr<ShopCasino> shopCasino = std::shared_ptr<ShopCasino>(new ShopCasino(sf::Vector2f(buildingPos.x + 96 - TILE_SIZE + 3, buildingPos.y), getSpriteSheet()));
+            shopCasino->setWorld(this);
+            addEntity(shopCasino);
+            GamePad::addListener(shopCasino);
         }
 
         _player->_pos.x = shopCounter->getPosition().x + 90 - 16;

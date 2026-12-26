@@ -5,7 +5,7 @@
 
 class StatManager {
 public:
-    inline const static unsigned int NUM_STATS = 20;
+    inline const static unsigned int NUM_STATS = 21;
 
     static float getOverallStat(STATISTIC stat);
     static float getStatThisRun(STATISTIC stat);

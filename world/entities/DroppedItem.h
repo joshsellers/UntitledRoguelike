@@ -30,6 +30,8 @@ private:
     bool _down = true;
     int _animCounter = 0;
 
+    const bool _droppedByPlayer;
+
     void moveTowardPlayer();
 };
 

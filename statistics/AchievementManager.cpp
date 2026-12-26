@@ -168,5 +168,7 @@ void AchievementManager::checkAchievementsOnStatIncrease(STATISTIC stat, float v
         unlock(BREAKING_AND_ENTERING);
         ConditionalUnlockManager::increaseUnlockProgress("Ski Mask", 1);
         ConditionalUnlockManager::increaseUnlockProgress("Heavy Duty Boots", 1);
+    } else if (stat == PENNIES_SPENT && StatManager::getOverallStat(PENNIES_SPENT) >= 10000) {
+        unlock(HIGH_ROLLER);
     }
 }

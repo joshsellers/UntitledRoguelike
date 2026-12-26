@@ -34,191 +34,199 @@ Player::Player(sf::Vector2f pos, sf::RenderWindow* window, bool& gamePaused) :
 void Player::update() {
     if (isInBoat() && !isSwimming()) getInventory().deEquip(EQUIPMENT_TYPE::BOAT);
 
-    if (_isReloading) {
-        std::shared_ptr<const Item> weapon = Item::ITEMS[getInventory().getEquippedItemId(EQUIPMENT_TYPE::TOOL)];
+    if (!_deathAnimStarted) {
 
-        unsigned int reloadTime = weapon->getReloadTimeMilliseconds();
-        if (AbilityManager::playerHasAbility(Ability::BETTER_RELOAD.getId())) {
-            const float redux = AbilityManager::getParameter(Ability::BETTER_RELOAD.getId(), "reloadTimeRedux");
-            if (redux < 1.f) {
-                reloadTime -= reloadTime * redux;
+        if (_isReloading) {
+            std::shared_ptr<const Item> weapon = Item::ITEMS[getInventory().getEquippedItemId(EQUIPMENT_TYPE::TOOL)];
+
+            unsigned int reloadTime = weapon->getReloadTimeMilliseconds();
+            if (AbilityManager::playerHasAbility(Ability::BETTER_RELOAD.getId())) {
+                const float redux = AbilityManager::getParameter(Ability::BETTER_RELOAD.getId(), "reloadTimeRedux");
+                if (redux < 1.f) {
+                    reloadTime -= reloadTime * redux;
+                } else {
+                    reloadTime = 1;
+                }
+            }
+
+            if (currentTimeMillis() - _reloadStartTimeMillis >= reloadTime) {
+                _isReloading = false;
+                _magazineContents = _magContentsFilled;
+
+                _magContentsPercentage = ((float)_magazineContents / weapon->getMagazineSize()) * 100;
             } else {
-                reloadTime = 1;
+                float maxAmmo = ((float)weapon->getMagazineSize()) - ((float)weapon->getMagazineSize() - (float)_magContentsFilled);
+                float reloadProgress = (float)(currentTimeMillis() - _reloadStartTimeMillis) / reloadTime;
+
+                _magazineContents = maxAmmo * reloadProgress;
+
+                _magContentsPercentage = ((float)(maxAmmo * reloadProgress) / (float)weapon->getMagazineSize()) * 100;
+            }
+        } else if (AUTO_RELOAD_ENABLED && _magazineContents == 0
+            && (GamePad::isButtonPressed(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::SHOOT)) || sf::Mouse::isButtonPressed(sf::Mouse::Left))) {
+            startReloadingWeapon();
+        }
+
+        fireAutomaticWeapon();
+
+        float xAxis = 0;
+        float yAxis = 0;
+        if (GamePad::isConnected()) {
+            xAxis = GamePad::getLeftStickXAxis();
+            yAxis = GamePad::getLeftStickYAxis();
+        }
+
+        float xa = 0, ya = 0;
+
+        const float invertedControlsMultiplier = FinalBossEffectManager::effectIsActive(INVERT_CONTROLS) ? -1.f : 1.f;
+        if (DIAGONAL_MOVEMENT_ENABLED) {
+            if ((sf::Keyboard::isKeyPressed(sf::Keyboard::W)) || (yAxis < -20.f)) {
+                ya = -getBaseSpeed() * invertedControlsMultiplier;
+                _movingDir = UP;
+            } else if ((sf::Keyboard::isKeyPressed(sf::Keyboard::S)) || (yAxis > 20.f)) {
+                ya = getBaseSpeed() * invertedControlsMultiplier;
+                _movingDir = DOWN;
+            }
+
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) || (xAxis < -20.f)) {
+                xa = -getBaseSpeed() * invertedControlsMultiplier;
+                _movingDir = LEFT;
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) || (xAxis > 20.f)) {
+                xa = getBaseSpeed() * invertedControlsMultiplier;
+                _movingDir = RIGHT;
+            }
+        } else {
+            bool upOrDownIsPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::S);
+            bool leftOrRightIsPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::D);
+            bool verticalPressedLast = _lastUpOrDownPressTime > _lastLeftOrRightPressTime;
+
+            if ((sf::Keyboard::isKeyPressed(sf::Keyboard::W) && (!leftOrRightIsPressed || verticalPressedLast)) || (std::abs(yAxis) > std::abs(xAxis) && yAxis < 0)) {
+                ya = -getBaseSpeed();
+                _movingDir = UP;
+            } else if ((sf::Keyboard::isKeyPressed(sf::Keyboard::S) && (!leftOrRightIsPressed || verticalPressedLast)) || (std::abs(yAxis) > std::abs(xAxis) && yAxis > 0)) {
+                ya = getBaseSpeed();
+                _movingDir = DOWN;
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) || (std::abs(yAxis) < std::abs(xAxis) && xAxis < 0)) {
+                xa = -getBaseSpeed();
+                _movingDir = LEFT;
+            } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) || (std::abs(yAxis) < std::abs(xAxis) && xAxis > 0)) {
+                xa = getBaseSpeed();
+                _movingDir = RIGHT;
             }
         }
 
-        if (currentTimeMillis() - _reloadStartTimeMillis >= reloadTime) {
-            _isReloading = false;
-            _magazineContents = _magContentsFilled;
+        if (GamePad::isConnected()) {
+            const float angle = std::atan2(yAxis, xAxis);
 
-            _magContentsPercentage = ((float)_magazineContents / weapon->getMagazineSize()) * 100;
-        } else {
-            float maxAmmo = ((float)weapon->getMagazineSize()) - ((float)weapon->getMagazineSize() - (float)_magContentsFilled);
-            float reloadProgress = (float)(currentTimeMillis() - _reloadStartTimeMillis) / reloadTime;
+            const float absX = std::abs(xAxis);
+            const float absY = std::abs(yAxis);
+            const float mag = std::min(100.f, std::sqrt(xAxis * xAxis + yAxis * yAxis)) / 100.f;
 
-            _magazineContents = maxAmmo * reloadProgress;
+            if (xAxis > 20.f || xAxis < -20.f) xa = invertedControlsMultiplier * getBaseSpeed() * std::cos(angle) * mag;
+            if (yAxis > 20.f || yAxis < -20.f) ya = invertedControlsMultiplier * getBaseSpeed() * std::sin(angle) * mag;
 
-            _magContentsPercentage = ((float)(maxAmmo * reloadProgress) / (float)weapon->getMagazineSize()) * 100;
-        }
-    } else if (AUTO_RELOAD_ENABLED && _magazineContents == 0 
-        && (GamePad::isButtonPressed(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::SHOOT)) || sf::Mouse::isButtonPressed(sf::Mouse::Left))) {
-        startReloadingWeapon();
-    }
-
-    fireAutomaticWeapon();
-
-    float xAxis = 0;
-    float yAxis = 0;
-    if (GamePad::isConnected()) {
-        xAxis = GamePad::getLeftStickXAxis();
-        yAxis = GamePad::getLeftStickYAxis();
-    }
-
-    float xa = 0, ya = 0;
-
-    const float invertedControlsMultiplier = FinalBossEffectManager::effectIsActive(INVERT_CONTROLS) ? -1.f : 1.f;
-    if (DIAGONAL_MOVEMENT_ENABLED) {
-        if ((sf::Keyboard::isKeyPressed(sf::Keyboard::W)) || (yAxis < -20.f)) {
-            ya = -getBaseSpeed() * invertedControlsMultiplier;
-            _movingDir = UP;
-        } else if ((sf::Keyboard::isKeyPressed(sf::Keyboard::S)) || (yAxis > 20.f)) {
-            ya = getBaseSpeed() * invertedControlsMultiplier;
-            _movingDir = DOWN;
+            _animSpeed = std::round(-2.f * mag + 4.f);
         }
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) || (xAxis < -20.f)) {
-            xa = -getBaseSpeed() * invertedControlsMultiplier;
-            _movingDir = LEFT;
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) || (xAxis > 20.f)) {
-            xa = getBaseSpeed() * invertedControlsMultiplier;
-            _movingDir = RIGHT;
+        if (!isInBoat() && !isSwimming()) {
+            xa *= 1.f + getSpeedMultiplier();
+            ya *= 1.f + getSpeedMultiplier();
         }
+
+        if (DIAGONAL_MOVEMENT_ENABLED && xa && ya && GamePad::isLeftStickDeadZoned()) {
+            constexpr float diagonalMultiplier = 0.707107; // 0.785398
+            xa *= diagonalMultiplier;
+            ya *= diagonalMultiplier;
+        }
+
+        if ((sf::Keyboard::isKeyPressed(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::WALK)))
+            && !isDodging() && (!isSwimming() || NO_MOVEMENT_RESTRICIONS || freeMove) && !isInBoat()) {
+            xa *= _slowMoveMultiplier;
+            ya *= _slowMoveMultiplier;
+            _animSpeed = 3;
+        } else if (!isSwimming() && isMoving() && GamePad::isLeftStickDeadZoned() || isInBoat()) {
+            _animSpeed = 2;
+        } else if (isSwimming() && !(NO_MOVEMENT_RESTRICIONS || freeMove)) {
+            _animSpeed = 4;
+            xa /= 4.f;
+            ya /= 4.f;
+        }
+
+        float dodgeTimeExtention = 1.f;
+        if (AbilityManager::playerHasAbility(Ability::EXTRA_ROLL.getId())) dodgeTimeExtention += AbilityManager::getParameter(Ability::EXTRA_ROLL.getId(), "multiplier");
+
+        if (hasSufficientStamina(DODGE_STAMINA_COST) && (!isSwimming() || NO_MOVEMENT_RESTRICIONS || freeMove) && !isDodging() && !isInBoat() && !getWorld()->playerIsInShop()
+            && (sf::Keyboard::isKeyPressed(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::DODGE))
+                || GamePad::isButtonPressed(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::DODGE))) && _dodgeKeyReleased) {
+            _isDodging = true;
+            _dodgeTimer++;
+
+            if (isMoving()) _stamina = std::max(_stamina - DODGE_STAMINA_COST, 0);
+        } else if (isDodging() && _dodgeTimer < _maxDodgeTime * dodgeTimeExtention) {
+            _dodgeSpeedMultiplier = _dodgeMultiplier(_dodgeTimer);
+            _dodgeTimer++;
+        } else if (isDodging() && _dodgeTimer >= _maxDodgeTime * dodgeTimeExtention) {
+            _isDodging = false;
+            _dodgeTimer = 0;
+            _dodgeSpeedMultiplier = 1.f;
+
+            StatManager::increaseStat(TIMES_ROLLED, 1.f);
+        }
+
+        _dodgeKeyReleased =
+            !sf::Keyboard::isKeyPressed(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::DODGE))
+            && !GamePad::isButtonPressed(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::DODGE));
+
+        const float oldX = getPosition().x, oldY = getPosition().y;
+        move(xa * _dodgeSpeedMultiplier, ya * _dodgeSpeedMultiplier);
+
+        const float velX = _pos.x - oldX, velY = _pos.y - oldY;
+        if (DIAGONAL_MOVEMENT_ENABLED && velX && velY) {
+            if (std::abs(oldX - getPosition().x) > std::abs(oldY - getPosition().y)) {
+                float xRounded = std::round(_pos.x);
+                float yRounded = std::round(_pos.y + (xRounded - _pos.x) * velY / velX);
+                _pos.y = yRounded;
+            } else if (std::abs(oldX - getPosition().x) <= std::abs(oldY - getPosition().y)) {
+                float yRounded = std::round(_pos.y);
+                float xRounded = std::round(_pos.x + (yRounded - _pos.y) * velX / velY);
+                _pos.x = xRounded;
+            }
+        }
+        _sprite.setPosition(getPosition());
+
+        if (isInBoat()) _boatSprite.setPosition(sf::Vector2f(getPosition().x - TILE_SIZE, getPosition().y));
+        else if (!isMoving() && AbilityManager::playerHasAbility(Ability::BLESSING.getId())) {
+            _numSteps++;
+        }
+
+        if (isSwimming() && !isInBoat()) {
+            _hitBoxYOffset = TILE_SIZE;
+            _hitBox.width = TILE_SIZE;
+            _hitBox.height = TILE_SIZE;
+        } else if (!isDodging() || !isMoving()) {
+            _hitBoxYOffset = 0;
+            _hitBox.width = TILE_SIZE;
+            _hitBox.height = TILE_SIZE * 2;
+        } else if (isDodging() && isMoving()) {
+            _hitBox.width = 0;
+            _hitBox.height = 0;
+        }
+
+        _hitBox.left = getPosition().x + _hitBoxXOffset;
+        _hitBox.top = getPosition().y + _hitBoxYOffset;
+
+        _isUsingStamina = isDodging();
+        if (!isUsingStamina()) {
+            _stamina = std::min(_stamina + getStaminaRefreshRate(), getMaxStamina());
+        }
+
+        blink();
     } else {
-        bool upOrDownIsPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::S);
-        bool leftOrRightIsPressed = sf::Keyboard::isKeyPressed(sf::Keyboard::A) || sf::Keyboard::isKeyPressed(sf::Keyboard::D);
-        bool verticalPressedLast = _lastUpOrDownPressTime > _lastLeftOrRightPressTime;
-
-        if ((sf::Keyboard::isKeyPressed(sf::Keyboard::W) && (!leftOrRightIsPressed || verticalPressedLast)) || (std::abs(yAxis) > std::abs(xAxis) && yAxis < 0)) {
-            ya = -getBaseSpeed();
-            _movingDir = UP;
-        } else if ((sf::Keyboard::isKeyPressed(sf::Keyboard::S) && (!leftOrRightIsPressed || verticalPressedLast)) || (std::abs(yAxis) > std::abs(xAxis) && yAxis > 0)) {
-            ya = getBaseSpeed();
-            _movingDir = DOWN;
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::A) || (std::abs(yAxis) < std::abs(xAxis) && xAxis < 0)) {
-            xa = -getBaseSpeed();
-            _movingDir = LEFT;
-        } else if (sf::Keyboard::isKeyPressed(sf::Keyboard::D) || (std::abs(yAxis) < std::abs(xAxis) && xAxis > 0)) {
-            xa = getBaseSpeed();
-            _movingDir = RIGHT;
+        constexpr long long deathAnimTime = 6000LL;
+        if (currentTimeMillis() - _deathStartTime >= deathAnimTime) {
+            completeDeath();
         }
     }
-
-    if (GamePad::isConnected()) {
-        const float angle = std::atan2(yAxis, xAxis);
-
-        const float absX = std::abs(xAxis);
-        const float absY = std::abs(yAxis);
-        const float mag = std::min(100.f, std::sqrt(xAxis * xAxis + yAxis * yAxis)) / 100.f;
-
-        if (xAxis > 20.f || xAxis < -20.f) xa = invertedControlsMultiplier * getBaseSpeed() * std::cos(angle) * mag;
-        if (yAxis > 20.f || yAxis < -20.f) ya = invertedControlsMultiplier * getBaseSpeed() * std::sin(angle) * mag;
-
-        _animSpeed = std::round(-2.f * mag + 4.f);
-    }
-
-    if (!isInBoat() && !isSwimming()) {
-        xa *= 1.f + getSpeedMultiplier();
-        ya *= 1.f + getSpeedMultiplier();
-    }
-
-    if (DIAGONAL_MOVEMENT_ENABLED && xa && ya && GamePad::isLeftStickDeadZoned()) {
-        constexpr float diagonalMultiplier = 0.707107; // 0.785398
-        xa *= diagonalMultiplier;
-        ya *= diagonalMultiplier;
-    }
-
-    if ((sf::Keyboard::isKeyPressed(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::WALK)))
-        && !isDodging() && (!isSwimming() || NO_MOVEMENT_RESTRICIONS || freeMove) && !isInBoat()) {
-        xa *= _slowMoveMultiplier;
-        ya *= _slowMoveMultiplier;
-        _animSpeed = 3;
-    } else if (!isSwimming() && isMoving() && GamePad::isLeftStickDeadZoned()  || isInBoat()) {
-        _animSpeed = 2;
-    } else if (isSwimming() && !(NO_MOVEMENT_RESTRICIONS || freeMove)) {
-        _animSpeed = 4;
-        xa /= 4.f;
-        ya /= 4.f;
-    }
-
-    float dodgeTimeExtention = 1.f;
-    if (AbilityManager::playerHasAbility(Ability::EXTRA_ROLL.getId())) dodgeTimeExtention += AbilityManager::getParameter(Ability::EXTRA_ROLL.getId(), "multiplier");
-
-    if (hasSufficientStamina(DODGE_STAMINA_COST) && (!isSwimming() || NO_MOVEMENT_RESTRICIONS || freeMove) && !isDodging() && !isInBoat() && !getWorld()->playerIsInShop()
-        && (sf::Keyboard::isKeyPressed(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::DODGE)) 
-            || GamePad::isButtonPressed(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::DODGE))) && _dodgeKeyReleased) {
-        _isDodging = true;
-        _dodgeTimer++;
-
-        if (isMoving()) _stamina = std::max(_stamina - DODGE_STAMINA_COST, 0);
-    } else if (isDodging() && _dodgeTimer < _maxDodgeTime * dodgeTimeExtention) {
-        _dodgeSpeedMultiplier = _dodgeMultiplier(_dodgeTimer);
-        _dodgeTimer++;
-    } else if (isDodging() && _dodgeTimer >= _maxDodgeTime * dodgeTimeExtention) {
-        _isDodging = false;
-        _dodgeTimer = 0;
-        _dodgeSpeedMultiplier = 1.f;
-
-        StatManager::increaseStat(TIMES_ROLLED, 1.f);
-    }
-
-    _dodgeKeyReleased = 
-        !sf::Keyboard::isKeyPressed(InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::DODGE)) 
-        && !GamePad::isButtonPressed(InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::DODGE));
-
-    const float oldX = getPosition().x, oldY = getPosition().y;
-    move(xa * _dodgeSpeedMultiplier, ya * _dodgeSpeedMultiplier);
-
-    const float velX = _pos.x - oldX, velY = _pos.y - oldY;
-    if (DIAGONAL_MOVEMENT_ENABLED && velX && velY) {
-        if (std::abs(oldX - getPosition().x) > std::abs(oldY - getPosition().y)) {
-            float xRounded = std::round(_pos.x);
-            float yRounded = std::round(_pos.y + (xRounded - _pos.x) * velY / velX);
-            _pos.y = yRounded;
-        } else if (std::abs(oldX - getPosition().x) <= std::abs(oldY - getPosition().y)) {
-            float yRounded = std::round(_pos.y);
-            float xRounded = std::round(_pos.x + (yRounded - _pos.y) * velX / velY);
-            _pos.x = xRounded;
-        }
-    }
-    _sprite.setPosition(getPosition());
-
-    if (isInBoat()) _boatSprite.setPosition(sf::Vector2f(getPosition().x - TILE_SIZE, getPosition().y));
-    else if (!isMoving() && AbilityManager::playerHasAbility(Ability::BLESSING.getId())) {
-        _numSteps++;
-    }
-
-    if (isSwimming() && !isInBoat()) {
-        _hitBoxYOffset = TILE_SIZE; 
-        _hitBox.width = TILE_SIZE;
-        _hitBox.height = TILE_SIZE;
-    } else if (!isDodging() || !isMoving()) {
-        _hitBoxYOffset = 0;
-        _hitBox.width = TILE_SIZE;
-        _hitBox.height = TILE_SIZE * 2;
-    } else if (isDodging() && isMoving()) {
-        _hitBox.width = 0;
-        _hitBox.height = 0;
-    }
-
-    _hitBox.left = getPosition().x + _hitBoxXOffset;
-    _hitBox.top = getPosition().y + _hitBoxYOffset;
-
-    _isUsingStamina = isDodging();
-    if (!isUsingStamina()) {
-        _stamina = std::min(_stamina + getStaminaRefreshRate(), getMaxStamina());
-    }
-
-    blink();
 }
 
 void Player::draw(sf::RenderTexture& surface) {
@@ -244,7 +252,7 @@ void Player::draw(sf::RenderTexture& surface) {
 
             _wavesSprite.setTextureRect(sf::IntRect(xOffset, 160, 16, 16));
             _wavesSprite.setPosition(sf::Vector2f(getPosition().x, getPosition().y + PLAYER_HEIGHT / 2 + 8));
-            surface.draw(_wavesSprite, _isInLava ? ShaderManager::getShader("lavaswim_frag") : sf::RenderStates::Default);
+            if (!_deathAnimStarted) surface.draw(_wavesSprite, _isInLava ? ShaderManager::getShader("lavaswim_frag") : sf::RenderStates::Default);
         } else if (isInBoat()) {
             _numSteps = 0;
             const long long boatAnimationTime = 500LL;
@@ -314,7 +322,7 @@ void Player::draw(sf::RenderTexture& surface) {
         noToolFaceDir = _facingDir;
 
         const bool drawEffectsAndApparel = !AbilityManager::playerHasAbility(Ability::OCTOPUS.getId()) || _world->playerIsInShop();
-        if (_facingDir == UP || _facingDir == LEFT) {
+        if ((_facingDir == UP || _facingDir == LEFT) && !_deathAnimStarted) {
             drawTool(surface);
             if (noToolAim) _facingDir = noToolFaceDir;
 
@@ -325,7 +333,7 @@ void Player::draw(sf::RenderTexture& surface) {
 
                 if (!isDodging() || !isMoving()) drawEquipables(surface);
             }
-        } else if (_facingDir == DOWN || _facingDir == RIGHT) {
+        } else if ((_facingDir == DOWN || _facingDir == RIGHT) && !_deathAnimStarted) {
             surface.draw(_sprite, isTakingDamage() ? ShaderManager::getShader("damage_frag") : sf::RenderStates::Default);
 
             if (drawEffectsAndApparel) {
@@ -339,7 +347,7 @@ void Player::draw(sf::RenderTexture& surface) {
         }
 
 
-        if (isInBoat()) {
+        if (isInBoat() && !_deathAnimStarted) {
             _boatSprite.setTextureRect(sf::IntRect(
                 (TILE_SIZE * 3) * _facingDir,
                 544,
@@ -347,6 +355,11 @@ void Player::draw(sf::RenderTexture& surface) {
             ));
 
             surface.draw(_boatSprite);
+        }
+
+        if (_deathAnimStarted) {
+            _deadSprite.setPosition(getPosition().x, getPosition().y + TILE_SIZE);
+            surface.draw(_deadSprite);
         }
     }
 }
@@ -664,7 +677,7 @@ void Player::move(float xa, float ya) {
 
 
     if ((!colliding) && (xa != 0 || ya != 0)) {
-        const int deltaPos = std::max(std::abs(xa), std::abs(ya));
+        const float deltaPos = std::max(std::abs(xa), std::abs(ya));
         constexpr float metersPerPixel = 0.053;
         const float distMoved = (float)deltaPos * metersPerPixel;
 
@@ -765,8 +778,12 @@ void Player::emptyMagazine() {
     _magContentsPercentage = 0;
 }
 
+bool Player::isDying() const {
+    return _deathAnimStarted;
+}
+
 void Player::knockBack(float amt, MOVING_DIRECTION dir) {
-    if (isDodging() && isMoving()) return;
+    if ((isDodging() && isMoving()) || _deathAnimStarted) return;
 
     if (!freeMove) {
         switch (dir) {
@@ -793,7 +810,7 @@ void Player::knockBack(float amt, MOVING_DIRECTION dir) {
 void Player::damage(int damage) {
     if (HARD_MODE_ENABLED) damage *= 2;
 
-    if (isDodging() && isMoving()) return;
+    if ((isDodging() && isMoving()) || _deathAnimStarted) return;
 
     if (!isDodging() && !freeMove && !isTakingDamage()) {
         if (GamePad::isConnected()) {
@@ -804,19 +821,7 @@ void Player::damage(int damage) {
 
         _hitPoints -= (int)((float)damage * getTotalArmorCoefficient());
         if (_hitPoints <= 0) {
-            _isActive = false;
-            _hitPoints = 0;
-            if (AbilityManager::playerHasAbility(Ability::REVIVE_SANDWICH.getId())) {
-                const int extraLives = AbilityManager::getParameter(Ability::REVIVE_SANDWICH.getId(), "extra lives");
-                if (extraLives > 0) {
-                    AbilityManager::setParameter(Ability::REVIVE_SANDWICH.getId(), "extra lives", extraLives - 1);
-                    setMaxHitPoints(std::max(1, getMaxHitPoints() / 2));
-                    heal(getMaxHitPoints());
-                    _isActive = true;
-
-                    SoundManager::playSound("revive");
-                }
-            }
+            startDeath();
         }
 
         if (AbilityManager::playerHasAbility(Ability::CONTACT_DAMAGE.getId())) {
@@ -835,6 +840,30 @@ void Player::damage(int damage) {
         }
         StatManager::increaseStat(DAMAGE_TAKEN, damage);
     }
+}
+
+void Player::startDeath() {
+    _hitPoints = 0;
+    _deathAnimStarted = true;
+    _deathStartTime = currentTimeMillis();
+}
+
+void Player::completeDeath() {
+    _isActive = false;
+    _hitPoints = 0;
+    if (AbilityManager::playerHasAbility(Ability::REVIVE_SANDWICH.getId())) {
+        const int extraLives = AbilityManager::getParameter(Ability::REVIVE_SANDWICH.getId(), "extra lives");
+        if (extraLives > 0) {
+            AbilityManager::setParameter(Ability::REVIVE_SANDWICH.getId(), "extra lives", extraLives - 1);
+            setMaxHitPoints(std::max(1, getMaxHitPoints() / 2));
+            heal(getMaxHitPoints());
+            _isActive = true;
+
+            SoundManager::playSound("revive");
+        }
+    }
+
+    _deathAnimStarted = false;
 }
 
 float getArmorCoefficient(unsigned int itemId) {
@@ -878,12 +907,16 @@ float Player::getTotalArmorCoefficient() {
 
 
 void Player::mouseButtonReleased(const int mx, const int my, const int button) {
+    if (_deathAnimStarted) return;
+
     if (button == sf::Mouse::Button::Left && !_isReloading) {
         fireWeapon();
     }
 }
 
 void Player::keyPressed(sf::Keyboard::Key& key) {
+    if (_deathAnimStarted) return;
+
     if ((key == sf::Keyboard::W || key == sf::Keyboard::S) && !_verticalMovementKeyIsPressed) {
         _verticalMovementKeyIsPressed = true;
         _lastUpOrDownPressTime = currentTimeMillis();
@@ -895,6 +928,8 @@ void Player::keyPressed(sf::Keyboard::Key& key) {
 }
 
 void Player::keyReleased(sf::Keyboard::Key& key) {
+    if (_deathAnimStarted) return;
+
     if (key == InputBindingManager::getKeyboardBinding(InputBindingManager::BINDABLE_ACTION::RELOAD)) {
         startReloadingWeapon();
     }
@@ -908,10 +943,14 @@ void Player::keyReleased(sf::Keyboard::Key& key) {
 }
 
 void Player::controllerButtonReleased(GAMEPAD_BUTTON button) {
+    if (_deathAnimStarted) return;
+
     if (button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::RELOAD)) startReloadingWeapon();
 }
 
 void Player::controllerButtonPressed(GAMEPAD_BUTTON button) {
+    if (_deathAnimStarted) return;
+
     if (!_isReloading && button == InputBindingManager::getGamepadBinding(InputBindingManager::BINDABLE_ACTION::SHOOT)) fireWeapon();
 }
 
@@ -1056,6 +1095,11 @@ void Player::loadSprite(std::shared_ptr<sf::Texture> spriteSheet) {
     _armorFeetSprite.setTexture(*spriteSheet);
 
     _toolSprite.setTexture(*spriteSheet);
+
+    _deadSprite.setTexture(*spriteSheet);
+    _deadSprite.setTextureRect(sf::IntRect(
+        2 << SPRITE_SHEET_SHIFT, 45 << SPRITE_SHEET_SHIFT, 2 * TILE_SIZE, 1 * TILE_SIZE
+    ));
 
     initHairSprites(spriteSheet);
 

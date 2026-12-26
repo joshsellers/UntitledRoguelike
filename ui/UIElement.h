@@ -43,6 +43,7 @@ public:
     bool blockControllerInput = false;
 
     virtual void setCharacterSize(float size);
+    virtual void setTextColor(sf::Uint32 color);
 
     virtual void setAppearance(UIAppearanceConfig appearance, bool recenter = false);
 

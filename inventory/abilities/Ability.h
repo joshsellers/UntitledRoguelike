@@ -36,6 +36,8 @@ public:
     static const Ability FINGER_CREAM;
     static const Ability EXTRA_ROLL;
     static const Ability REVIVE_SANDWICH;
+    static const Ability CLUB_CARD;
+    static const Ability LUCK;
 
     static std::vector<Ability*> ABILITIES;
 

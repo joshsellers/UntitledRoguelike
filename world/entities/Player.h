@@ -62,6 +62,8 @@ public:
     void decrementMagazine();
     void emptyMagazine();
 
+    bool isDying() const;
+
     virtual void loadSprite(std::shared_ptr<sf::Texture> spriteSheet);
 
     bool freeMove = false;
@@ -105,6 +107,8 @@ private:
     sf::Sprite _armorFeetSprite;
 
     sf::Sprite _toolSprite;
+
+    sf::Sprite _deadSprite;
     
     void drawEquipables(sf::RenderTexture& surface);
     void drawApparel(sf::Sprite& sprite, EQUIPMENT_TYPE equipType, sf::RenderTexture& surface);
@@ -175,6 +179,11 @@ private:
     float _gamepadAimAngle;
 
     bool _isInLava;
+
+    bool _deathAnimStarted = false;
+    long long _deathStartTime = 0LL;
+    void startDeath();
+    void completeDeath();
 };
 
 #endif

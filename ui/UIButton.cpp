@@ -12,7 +12,7 @@ UIButton::UIButton(float x, float y, float width, float height, sf::String label
     ) {
     _showControlButtonIcon = showControlButtonIcon;
 
-    setAppearance(BUTTON_CONFIG, centerOnCoords);
+    setAppearance(_defaultConfig, centerOnCoords);
 
     _rTexture.create(_width, 16 * 3);
     sf::RectangleShape center;
@@ -81,14 +81,14 @@ UIButton::UIButton(float x, float y, float width, float height, sf::String label
 void UIButton::update() {
     const sf::FloatRect bounds = getBounds();
     if (!_mouseDown && (bounds.contains(_mx, _my) || _isSelected)) {
-        setAppearance(BUTTON_HOVER_CONFIG);
+        setAppearance(_hoverConfig);
     } else if (bounds.contains(_mx, _my) || (_mouseDown && _isSelected)) {
-        setAppearance(BUTTON_CLICKED_CONFIG);
+        setAppearance(_clickedConfig);
     } else {
-        setAppearance(BUTTON_CONFIG);
+        setAppearance(_defaultConfig);
     }
 
-    if (!USING_MOUSE && !_mouseDown && !_isSelected) setAppearance(BUTTON_CONFIG);
+    if (!USING_MOUSE && !_mouseDown && !_isSelected) setAppearance(_defaultConfig);
 
     if (pressWhenSelected && _isSelected && !_wasJustSelected) {
         _listener->buttonPressed(_buttonCode);
@@ -144,6 +144,12 @@ void UIButton::textEntered(const sf::Uint32 character) {}
 void UIButton::show() {
     _isActive = true;
     _mouseDown = false;
+}
+
+void UIButton::setAppearanceConfigs(UIAppearanceConfig default, UIAppearanceConfig hover, UIAppearanceConfig clicked) {
+    _defaultConfig = default;
+    _hoverConfig = hover;
+    _clickedConfig = clicked;
 }
 
 sf::IntRect UIButton::getHoverTexture() {

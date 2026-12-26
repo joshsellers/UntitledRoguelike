@@ -131,6 +131,8 @@ private:
 
 	std::shared_ptr<UIButton> _hardModeToggleButton;
 
+	std::shared_ptr<UIButton> _loadGameButton;
+
 	std::shared_ptr<UITextField> _worldNameField;
 	std::shared_ptr<UITextField> _seedField;
 	std::shared_ptr<UITextField> _steamNameField;
@@ -213,11 +215,6 @@ private:
 	std::string _armedTextFieldId = "";
 
 	void generateStatsString(std::string& statsString, bool overall, bool useUnderscores = true);
-
-	void atmWithdraw() const;
-	long long _interactPressTime = 0LL;
-	long long _lastWithdrawTime = 0LL;
-	bool _interactReleased = true;
 
 	void changeMagMeterColor();
 

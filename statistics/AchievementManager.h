@@ -6,7 +6,7 @@
 #include <string>
 #include "Statistic.h"
 
-constexpr int NUM_ACHIEVEMENTS = 50;
+constexpr int NUM_ACHIEVEMENTS = 53;
 enum ACHIEVEMENT {
     MILLIONAIRE,
     DEFEAT_CHEESEBOSS,
@@ -57,7 +57,10 @@ enum ACHIEVEMENT {
     HARDMODE_DEFEAT_PENGUINBOSS,
     DEFEAT_DEVBOSS,
     HARDMODE_DEFEAT_DEVBOSS,
-    CYCLOPS_HUNTER
+    CYCLOPS_HUNTER,
+    HIGH_ROLLER,
+    CLEANED_OUT,
+    LUCKY
 };
 
 class AchievementManagerInstance {
@@ -142,7 +145,10 @@ public:
         "ACH_HARDMODE_PENGUINBOSS",
         "ACH_DEVBOSS",
         "ACH_HARDMODE_DEVBOSS",
-        "ACH_CYCLOPS_HUNTER"
+        "ACH_CYCLOPS_HUNTER",
+        "ACH_HIGH_ROLLER",
+        "ACH_CLEANED_OUT",
+        "ACH_LUCKY"
     };
 
     static void start() {
