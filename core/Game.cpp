@@ -2208,6 +2208,23 @@ void Game::buttonPressed(std::string buttonCode) {
                 ConditionalUnlockManager::hardResetUnlocks();
                 LocalAchievementManager::hardReset();
 
+                const auto& availableSaves = SaveManager::getAvailableSaveFiles();
+                bool foundSelectedSave = false;
+                for (const auto& fileName : availableSaves) {
+                    if (fileName == std::to_string(SELECTED_SAVE_FILE) + ".save") {
+                        foundSelectedSave = true;
+                        break;
+                    }
+                }
+
+                if (!foundSelectedSave) {
+                    _loadGameButton->setAppearanceConfigs(UNAVAILABLE_BUTTON_CONFIG, UNAVAILABLE_BUTTON_HOVER_CONFIG, UNAVAILABLE_BUTTON_CLICKED_CONFIG);
+                    _loadGameButton->setTextColor(0x787878FF);
+                } else {
+                    _loadGameButton->setAppearanceConfigs(BUTTON_CONFIG, BUTTON_HOVER_CONFIG, BUTTON_CLICKED_CONFIG);
+                    _loadGameButton->setTextColor(0xFFFFFFFF);
+                }
+
                 _saveStartMenu->show();
             } else {
                 _saveStartMenu->show();
