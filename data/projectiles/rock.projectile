@@ -1,0 +1,6 @@
+#!SIG2685322477
+itemName = "_PROJECTILE_ROCK"
+velocity = 3
+hitBox = 5, 5, 8, 8
+rotate = false
+lifeTime = 5000

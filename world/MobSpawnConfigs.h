@@ -130,7 +130,11 @@ const BiomeMobSpawnData ENEMY_SPAWN_DATA[13] = {
     }),
 
     BiomeMobSpawnData(TERRAIN_TYPE::VOLCANO, {
-        MobSpawnData(MOB_TYPE::EMBER_FLY, 10, 10, 30, 0)
+        MobSpawnData(MOB_TYPE::EMBER_FLY, 0, 10, 30, 0),
+        MobSpawnData(MOB_TYPE::ROCK_MONSTER, 4, 1, 2, PROJ_ENEMIES_WAVE),
+
+        MobSpawnData(MOB_TYPE::BOMB_BOY, BOMB_ENEMY_CHANCE, 4, 8, BOMB_BOY_WAVE),
+        MobSpawnData(MOB_TYPE::MEGA_BOMB_BOY, BOMB_ENEMY_CHANCE, 1, 4, MEGA_BOMB_BOY_WAVE),
     }),
     BiomeMobSpawnData(TERRAIN_TYPE::LAVA, {}),
     BiomeMobSpawnData(TERRAIN_TYPE::BLACK_SAND, {}),

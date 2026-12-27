@@ -29,7 +29,7 @@ void EmberFly::update() {
     feetPos.y += TILE_SIZE;
 
     if (getWorld()->getPlayer()->isActive() && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
-        getWorld()->getPlayer()->takeDamage(10);
+        getWorld()->getPlayer()->takeDamage(6);
     }
 
     sf::Vector2f goalPos((int)_world->getPlayer()->getPosition().x + PLAYER_WIDTH / 2, (int)_world->getPlayer()->getPosition().y + PLAYER_WIDTH * 2);

@@ -1067,6 +1067,13 @@ private:
                 case EMBER_FLY:
                     entity = std::shared_ptr<EmberFly>(new EmberFly(pos));
                     break;
+                case ROCK_MONSTER:
+                    entity = std::shared_ptr<RockMonster>(new RockMonster(pos));
+                    break;
+                default:
+                    MessageManager::displayMessage("Persistance not configured for save id " + std::to_string(saveId), 5, WARN);
+                    entityLoadedSuccessfully = false;
+                    break;
             }
 
             if (entityLoadedSuccessfully) {

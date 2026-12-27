@@ -1,0 +1,6 @@
+#!SIG914614191
+id = 188
+name = "_PROJECTILE_ROCK"
+description = "This item should not be obtainable."
+damage = 9
+textureRect = 119, 15, 1, 1

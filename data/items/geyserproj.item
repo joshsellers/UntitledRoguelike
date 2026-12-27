@@ -1,6 +1,6 @@
-#!SIG1880978433
+#!SIG822922270
 id = 187
 name = "_PROJECTILE_GEYSER"
 description = "This item should not be obtainable."
-damage = 20
+damage = 8
 textureRect = 115, 12, 1, 1
