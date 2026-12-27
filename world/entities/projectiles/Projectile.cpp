@@ -74,7 +74,7 @@ void Projectile::update() {
     if (!_data.noCollide) {
         if (onlyDamagePlayer) {
             if (_world->getPlayer()->getHitBox().intersects(getHitBox())) {
-                _world->getPlayer()->takeDamage(Item::ITEMS[_itemId]->getDamage(), _criticalHit);
+                _world->getPlayer()->takeDamage(Item::ITEMS[_itemId]->getDamage(), _criticalHit, _data.percentileDamage);
                 if (_explosionBehavior == EXPLOSION_BEHAVIOR::EXPLODE_ON_IMPACT || _explosionBehavior == EXPLOSION_BEHAVIOR::EXPLODE_ON_DECAY_AND_IMPACT) {
                     spawnExplosion();
                 }
@@ -100,7 +100,7 @@ void Projectile::update() {
                     if (alreadyHitThisEntity) continue;
 
                     int damage = (Item::ITEMS[_itemId]->getDamage() + _damageBoost) * (_data.useDamageMultiplier ? _parent->getDamageMultiplier() : 1);
-                    entity->takeDamage(damage, _criticalHit);
+                    entity->takeDamage(damage, _criticalHit, _data.percentileDamage);
                     if (_parent->getSaveId() == PLAYER) StatManager::increaseStat(DAMAGE_DEALT, damage);
 
                     _entitiesPassedThrough++;

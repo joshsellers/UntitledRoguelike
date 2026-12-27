@@ -376,6 +376,7 @@ void ModManager::loadProjectile(std::ifstream& in) {
     bool useDamageMultiplier = true;
     bool allowPlayerProjectileEffects = true;
     bool allowDamageToProps = false;
+    bool percentileDamage = false;
     EXPLOSION_BEHAVIOR explosionBehavior = EXPLOSION_BEHAVIOR::NOT_EXPLOSIVE;
 
     std::string line;
@@ -426,6 +427,8 @@ void ModManager::loadProjectile(std::ifstream& in) {
                 useDamageMultiplier = tokens.at(2) == "1";
             } else if (tokens.at(0) == "allowPlayerProjectileEffects") {
                 allowPlayerProjectileEffects = tokens.at(2) == "1";
+            } else if (tokens.at(0) == "percentileDamage") {
+                percentileDamage = tokens.at(2) == "1";
             } else if (tokens.at(0) == "explosionBehavior") {
                 std::string strExplBehavior = tokens.at(2);
                 if (explosionBehaviorNames.find(strExplBehavior) == explosionBehaviorNames.end()) {
@@ -459,7 +462,7 @@ void ModManager::loadProjectile(std::ifstream& in) {
 
     ProjectileData data(
         itemId, baseVelocity, hitBox, rotateSprite, onlyHitEnemies, lifeTime, isAnimated, animationFrames, animationSpeed, 
-        dropOnExpire, noCollide, useDamageMultiplier, explosionBehavior, allowPlayerProjectileEffects, allowDamageToProps
+        dropOnExpire, noCollide, useDamageMultiplier, explosionBehavior, allowPlayerProjectileEffects, allowDamageToProps, percentileDamage
     );
 }
 

@@ -576,8 +576,10 @@ int& Entity::getMaxHitPointsRef() {
     return _maxHitPoints;
 }
 
-void Entity::takeDamage(int damage, bool crit) {
+void Entity::takeDamage(int damage, bool crit, bool percentile) {
     if (_isEnemy && getWorld()->getPlayer()->isDying()) return;
+
+    if (percentile) damage = (float)getMaxHitPoints() * ((float)damage / 100.f);
 
     if (getEntityType() != "player" && getEntityType() != "shopext" && getEntityType() != "shopint" && getEntityType() != "barberext" && getEntityType() != "barberint" 
         && getEntityType() != "shopkeep") {
