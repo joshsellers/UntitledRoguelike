@@ -48,7 +48,8 @@ enum ENTITY_SAVE_ID {
     HYPNO_PENGUIN,
     DEV_BOSS,
     EMBER_FLY,
-    ROCK_MONSTER
+    ROCK_MONSTER,
+    BURNING_EYE
 };
 
 #endif

@@ -1,0 +1,6 @@
+#!SIG3085076174
+id = 189
+name = "_PROJECTILE_FIRE"
+description = "This item should not be obtainable."
+damage = 5
+textureRect = 130, 10, 1, 1

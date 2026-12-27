@@ -16,6 +16,7 @@
 #include "../world/entities/Thief.h"
 #include "FileIntegrityManager.h"
 #include "../inventory/RecentItemUnlockTracker.h"
+#include "../world/entities/BurningEye.h"
 
 class SaveManager {
 public:
@@ -1069,6 +1070,9 @@ private:
                     break;
                 case ROCK_MONSTER:
                     entity = std::shared_ptr<RockMonster>(new RockMonster(pos));
+                    break;
+                case BURNING_EYE:
+                    entity = std::shared_ptr<BurningEye>(new BurningEye(pos));
                     break;
                 default:
                     MessageManager::displayMessage("Persistance not configured for save id " + std::to_string(saveId), 5, WARN);

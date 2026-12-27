@@ -81,6 +81,7 @@
 #include "entities/Geyser.h"
 #include "entities/EmberFly.h"
 #include "entities/RockMonster.h"
+#include "entities/BurningEye.h"
 
 World::World(std::shared_ptr<Player> player, bool& showDebug) : _showDebug(showDebug) {
     _player = player;
@@ -452,6 +453,9 @@ void World::spawnEnemies() {
                                 break;
                             case MOB_TYPE::ROCK_MONSTER:
                                 mob = std::shared_ptr<RockMonster>(new RockMonster(sf::Vector2f(xi, yi)));
+                                break;
+                            case MOB_TYPE::BURNING_EYE:
+                                mob = std::shared_ptr <BurningEye>(new BurningEye(sf::Vector2f(xi, yi)));
                                 break;
                             default:
                                 return;

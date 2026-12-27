@@ -36,6 +36,7 @@
     <ClCompile Include="world\entities\BeeFamiliar.cpp" />
     <ClCompile Include="world\entities\BigSnowMan.cpp" />
     <ClCompile Include="world\entities\Bouncer.cpp" />
+    <ClCompile Include="world\entities\BurningEye.cpp" />
     <ClCompile Include="world\entities\CharredTree.cpp" />
     <ClCompile Include="world\entities\DevBoss.cpp" />
     <ClCompile Include="world\entities\DevBossCmdLine.cpp" />
@@ -252,6 +253,7 @@
     <ClInclude Include="world\entities\BeeFamiliar.h" />
     <ClInclude Include="world\entities\BigSnowMan.h" />
     <ClInclude Include="world\entities\Bouncer.h" />
+    <ClInclude Include="world\entities\BurningEye.h" />
     <ClInclude Include="world\entities\CharredTree.h" />
     <ClInclude Include="world\entities\DevBoss.h" />
     <ClInclude Include="world\entities\DevBossCmdLine.h" />
