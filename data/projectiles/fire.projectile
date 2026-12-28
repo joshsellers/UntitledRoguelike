@@ -1,9 +1,9 @@
-#!SIG3450092292
+#!SIG3138132424
 itemName = "_PROJECTILE_FIRE"
-velocity = 0.75
+velocity = 1.75
 hitBox = 5, 5, 8, 8
 rotate = true
-lifeTime = 2750
+lifeTime = 10000
 isAnimated = true
 frameCount = 3
 animationSpeed = 2

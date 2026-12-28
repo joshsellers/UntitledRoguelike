@@ -1,8 +1,8 @@
 #include "RockMonster.h"
 #include "../World.h"
 
-RockMonster::RockMonster(sf::Vector2f pos) : Entity(ROCK_MONSTER, pos, 2.5, TILE_SIZE * 2, TILE_SIZE * 2, false) {
-    setMaxHitPoints(175);
+RockMonster::RockMonster(sf::Vector2f pos) : Entity(ROCK_MONSTER, pos, 3, TILE_SIZE * 2, TILE_SIZE * 2, false) {
+    setMaxHitPoints(250);
     heal(getMaxHitPoints());
 
     _hitBoxXOffset = -TILE_SIZE;

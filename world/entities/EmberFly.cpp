@@ -1,7 +1,7 @@
 #include "EmberFly.h"
 #include "../World.h"
 
-EmberFly::EmberFly(sf::Vector2f pos) : Entity(EMBER_FLY, pos, 6, TILE_SIZE, TILE_SIZE, false) {
+EmberFly::EmberFly(sf::Vector2f pos) : Entity(EMBER_FLY, pos, 5.5, TILE_SIZE, TILE_SIZE, false) {
     setMaxHitPoints(5);
     heal(getMaxHitPoints());
 
@@ -20,8 +20,10 @@ EmberFly::EmberFly(sf::Vector2f pos) : Entity(EMBER_FLY, pos, 6, TILE_SIZE, TILE
     _entityType = "emberfly";
 
     srand(currentTimeNano());
-    unsigned int pennyAmount = randomInt(4, 6);
+    unsigned int pennyAmount = randomInt(0, 3);
     if (pennyAmount > 0) getInventory().addItem(Item::PENNY.getId(), pennyAmount);
+
+    if (HARD_MODE_ENABLED) _baseSpeed = 8;
 }
 
 void EmberFly::update() {
@@ -29,7 +31,7 @@ void EmberFly::update() {
     feetPos.y += TILE_SIZE;
 
     if (getWorld()->getPlayer()->isActive() && getWorld()->getPlayer()->getHitBox().intersects(getHitBox())) {
-        getWorld()->getPlayer()->takeDamage(6);
+        getWorld()->getPlayer()->takeDamage(8);
     }
 
     sf::Vector2f goalPos((int)_world->getPlayer()->getPosition().x + PLAYER_WIDTH / 2, (int)_world->getPlayer()->getPosition().y + PLAYER_WIDTH * 2);
