@@ -1,0 +1,6 @@
+#!SIG1407570148
+id = 190
+name = "_PROJECTILE_DRAGON"
+description = "This item should not be obtainable."
+damage = 20
+textureRect = 130, 10, 1, 1

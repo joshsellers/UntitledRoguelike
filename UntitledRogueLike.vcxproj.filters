@@ -215,6 +215,7 @@
     <ClCompile Include="world\entities\EmberFly.cpp" />
     <ClCompile Include="world\entities\RockMonster.cpp" />
     <ClCompile Include="world\entities\BurningEye.cpp" />
+    <ClCompile Include="world\entities\RockDragon.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core\EndGameSequenceListener.h" />
@@ -404,6 +405,7 @@
     <ClInclude Include="world\entities\EmberFly.h" />
     <ClInclude Include="world\entities\RockMonster.h" />
     <ClInclude Include="world\entities\BurningEye.h" />
+    <ClInclude Include="world\entities\RockDragon.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="UntitledRogueLike.rc" />

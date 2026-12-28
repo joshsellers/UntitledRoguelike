@@ -71,6 +71,7 @@
 #include "../world/entities/EmberFly.h"
 #include "../world/entities/RockMonster.h"
 #include "../world/entities/BurningEye.h"
+#include "../world/entities/RockDragon.h"
 
 const bool LOCK_CMD_PROMPT = !DEBUG_MODE;
 constexpr const char UNLOCK_HASH[11] = "2636727673";
@@ -389,6 +390,8 @@ private:
                             entity = std::shared_ptr<RockMonster>(new RockMonster(pos));
                         } else if (entityName == "burningeye") {
                             entity = std::shared_ptr<BurningEye>(new BurningEye(pos));
+                        } else if (entityName == "rockdragon") {
+                            entity = std::shared_ptr<RockDragon>(new RockDragon(pos));
                         } else {
                             return entityName + " is not a valid entity name";
                         }

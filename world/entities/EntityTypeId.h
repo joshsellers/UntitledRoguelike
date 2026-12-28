@@ -49,7 +49,8 @@ enum ENTITY_SAVE_ID {
     DEV_BOSS,
     EMBER_FLY,
     ROCK_MONSTER,
-    BURNING_EYE
+    BURNING_EYE,
+    ROCK_DRAGON
 };
 
 #endif

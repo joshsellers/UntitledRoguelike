@@ -37,7 +37,8 @@ enum class MOB_TYPE : int {
     FUNGUY,
     EMBER_FLY,
     ROCK_MONSTER,
-    BURNING_EYE
+    BURNING_EYE,
+    ROCK_DRAGON
 };
 
 struct MobSpawnData {

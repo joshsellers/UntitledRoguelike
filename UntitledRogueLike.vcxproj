@@ -67,6 +67,7 @@
     <ClCompile Include="world\entities\MushroomBoss.cpp" />
     <ClCompile Include="world\entities\OctopusBoss.cpp" />
     <ClCompile Include="world\entities\PenguinBoss.cpp" />
+    <ClCompile Include="world\entities\RockDragon.cpp" />
     <ClCompile Include="world\entities\RockMonster.cpp" />
     <ClCompile Include="world\entities\Scythe.cpp" />
     <ClCompile Include="world\entities\ShopATM.cpp" />
@@ -286,6 +287,7 @@
     <ClInclude Include="world\entities\OctopusBoss.h" />
     <ClInclude Include="world\entities\PenguinBoss.h" />
     <ClInclude Include="world\entities\projectiles\ExplosionBehavior.h" />
+    <ClInclude Include="world\entities\RockDragon.h" />
     <ClInclude Include="world\entities\RockMonster.h" />
     <ClInclude Include="world\entities\Scythe.h" />
     <ClInclude Include="world\entities\ShopATM.h" />
