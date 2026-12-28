@@ -20,7 +20,7 @@ BurningEye::BurningEye(sf::Vector2f pos) : Entity(BURNING_EYE, pos, 6, TILE_SIZE
     _entityType = "burningeye";
 
     srand(currentTimeNano());
-    unsigned int pennyAmount = randomInt(0, 10);
+    unsigned int pennyAmount = randomInt(5, 10);
     if (pennyAmount > 0) getInventory().addItem(Item::PENNY.getId(), pennyAmount);
 
     _lastFireTime = currentTimeMillis() + randomInt(0, 5000);

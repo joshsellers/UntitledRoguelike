@@ -20,7 +20,7 @@ EmberFly::EmberFly(sf::Vector2f pos) : Entity(EMBER_FLY, pos, 6, TILE_SIZE, TILE
     _entityType = "emberfly";
 
     srand(currentTimeNano());
-    unsigned int pennyAmount = randomInt(0, 5);
+    unsigned int pennyAmount = randomInt(4, 6);
     if (pennyAmount > 0) getInventory().addItem(Item::PENNY.getId(), pennyAmount);
 }
 

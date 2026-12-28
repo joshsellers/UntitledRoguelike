@@ -20,7 +20,7 @@ RockMonster::RockMonster(sf::Vector2f pos) : Entity(ROCK_MONSTER, pos, 2.5, TILE
     _entityType = "rockmonster";
 
     srand(currentTimeNano());
-    unsigned int pennyAmount = randomInt(0, 8);
+    unsigned int pennyAmount = randomInt(5, 10);
     if (pennyAmount > 0) getInventory().addItem(Item::PENNY.getId(), pennyAmount);
 
     _lastFireTime = currentTimeMillis() + randomInt(0, 5000);
