@@ -388,6 +388,7 @@ void World::spawnEnemies() {
 
                     boost::random::uniform_int_distribution<> randPackAmount(mobData.minPackSize, mobData.maxPackSize);
                     int packAmount = randPackAmount(_enemyGen) + (1 * (PLAYER_SCORE / 100.f));
+                    if (mobData.abosluteMaxPackSize != 0) packAmount = std::min(packAmount, mobData.abosluteMaxPackSize);
 
                     boost::random::uniform_int_distribution<> randXi(x - PACK_SPREAD, x + PACK_SPREAD);
                     boost::random::uniform_int_distribution<> randYi(y - PACK_SPREAD, y + PACK_SPREAD);
@@ -460,6 +461,7 @@ void World::spawnEnemies() {
                                 break;
                             case MOB_TYPE::ROCK_DRAGON:
                                 mob = std::shared_ptr<RockDragon>(new RockDragon(sf::Vector2f(xi, yi)));
+                                break;
                             default:
                                 return;
                         }

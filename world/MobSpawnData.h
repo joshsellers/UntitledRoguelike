@@ -42,8 +42,8 @@ enum class MOB_TYPE : int {
 };
 
 struct MobSpawnData {
-    MobSpawnData(const MOB_TYPE mobType, const int spawnChance, const int minPackSize, const int maxPackSize, const int waveNumber)
-        : mobType(mobType), spawnChance(spawnChance), minPackSize(minPackSize), maxPackSize(maxPackSize), waveNumber(waveNumber)
+    MobSpawnData(const MOB_TYPE mobType, const int spawnChance, const int minPackSize, const int maxPackSize, const int waveNumber, const int absoluteMaxPackSize = 0)
+        : mobType(mobType), spawnChance(spawnChance), minPackSize(minPackSize), maxPackSize(maxPackSize), waveNumber(waveNumber), abosluteMaxPackSize(absoluteMaxPackSize)
     {}
     
     const MOB_TYPE mobType;
@@ -51,6 +51,7 @@ struct MobSpawnData {
     const int minPackSize;
     const int maxPackSize;
     const int waveNumber;
+    const int abosluteMaxPackSize;
 };
 
 struct BiomeMobSpawnData {
