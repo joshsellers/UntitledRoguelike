@@ -1,6 +1,7 @@
 #include "RockDragon.h"
 
 #include "../World.h"
+#include "../../core/ShaderManager.h"
 
 RockDragon::RockDragon(sf::Vector2f pos) : Boss(ROCK_DRAGON, pos, 8, TILE_SIZE * 9, TILE_SIZE * 7,
     {
@@ -61,7 +62,7 @@ void RockDragon::draw(sf::RenderTexture& surface) {
     _headSprite.setTextureRect(sf::IntRect((_isFiring ? 133 : 131) << SPRITE_SHEET_SHIFT, 10 << SPRITE_SHEET_SHIFT, TILE_SIZE * 2, TILE_SIZE * 3));
 
     surface.draw(_sprite);
-    surface.draw(_headSprite);
+    surface.draw(_headSprite, isTakingDamage() ? ShaderManager::getShader("damage_frag") : sf::RenderStates::Default);
 }
 
 void RockDragon::onStateChange(const BossState previousState, const BossState newState) {
