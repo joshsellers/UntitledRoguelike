@@ -8,7 +8,7 @@ class ShopDoorHitDetector : public Entity {
 public:
     ShopDoorHitDetector(sf::Vector2f pos, ShopExterior* shopExt);
 
-    virtual void takeDamage(int damage, bool crit = false);
+    virtual void takeDamage(int damage, bool crit = false, bool percentileDamage = false);
 
     virtual void update();
     virtual void draw(sf::RenderTexture& surface);

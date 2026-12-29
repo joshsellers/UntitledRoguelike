@@ -18,7 +18,7 @@ void ShopDoorHitDetector::draw(sf::RenderTexture& surface) {
 
 }
 
-void ShopDoorHitDetector::takeDamage(int damage, bool crit) {
+void ShopDoorHitDetector::takeDamage(int damage, bool crit, bool percentileDamage) {
     if (damage > 0) {
         _shopExt->blowOpenDoor();
         deactivate();
