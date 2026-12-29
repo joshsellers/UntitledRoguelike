@@ -391,6 +391,10 @@ bool Entity::isSwimming() const {
     return _isSwimming;
 }
 
+bool Entity::isInLava() const {
+    return _isInLava;
+}
+
 void Entity::setBaseSpeed(float speed) {
     _baseSpeed = speed;
 }

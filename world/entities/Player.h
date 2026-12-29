@@ -178,8 +178,6 @@ private:
 
     float _gamepadAimAngle;
 
-    bool _isInLava;
-
     bool _deathAnimStarted = false;
     long long _deathStartTime = 0LL;
     void startDeath();

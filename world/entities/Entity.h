@@ -34,6 +34,7 @@ public:
     MOVING_DIRECTION getMovingDir() const;
 
     bool isSwimming() const;
+    bool isInLava() const;
 
     void setBaseSpeed(float speed);
     float getBaseSpeed() const;
@@ -170,6 +171,7 @@ protected:
     unsigned int _movingDir = DOWN;
 
     bool _isSwimming = false;
+    bool _isInLava = false;
     
     void hoardMove(float xa, float ya, bool sameTypeOnly = false, float minDist = 32.f, float visionRange = 100.f);
     void wander(sf::Vector2f feetPos, boost::random::mt19937& generator, int movementChance = 100, int maxDistance = 100);

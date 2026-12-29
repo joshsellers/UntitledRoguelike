@@ -32,7 +32,7 @@ Player::Player(sf::Vector2f pos, sf::RenderWindow* window, bool& gamePaused) :
 }
 
 void Player::update() {
-    if (isInBoat() && !isSwimming()) getInventory().deEquip(EQUIPMENT_TYPE::BOAT);
+    if (isInBoat() && (!isSwimming() || isInLava())) getInventory().deEquip(EQUIPMENT_TYPE::BOAT);
 
     if (!_deathAnimStarted) {
 
@@ -221,6 +221,8 @@ void Player::update() {
         }
 
         blink();
+
+        if (isInLava()) takeDamage(2);
     } else {
         constexpr long long deathAnimTime = 6000LL;
         if (currentTimeMillis() - _deathStartTime >= deathAnimTime) {
