@@ -810,7 +810,7 @@ void Player::knockBack(float amt, MOVING_DIRECTION dir) {
 void Player::damage(int damage) {
     if (HARD_MODE_ENABLED) damage *= 2;
 
-    if ((isDodging() && isMoving()) || _deathAnimStarted) return;
+    if ((isDodging() && isMoving()) || _deathAnimStarted || !_isActive) return;
 
     if (!isDodging() && !freeMove && !isTakingDamage()) {
         if (GamePad::isConnected()) {
