@@ -8,7 +8,7 @@ RockDragon::RockDragon(sf::Vector2f pos) : Boss(ROCK_DRAGON, pos, 8, TILE_SIZE *
         BossState(BEHAVIOR_STATE::HOARD, 4000LL, 8000LL),
         BossState(BEHAVIOR_STATE::SWING, 5000LL, 12000LL)
     }) {
-    setMaxHitPoints(500);
+    setMaxHitPoints(2000);
     heal(getMaxHitPoints());
 
     _hitBoxXOffset = -70;
